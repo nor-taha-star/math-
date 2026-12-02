@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Step Inequalities Lab · Grade 7 · Lesson 4.7</title>
+<style>
+  :root{
+    --paper:#fbfaf6; --ink:#1d2530; --muted:#5b6675; --card:#ffffff;
+    --line:#d9dee7; --grid:#e8ecf2; --accent:#2563eb; --good:#15803d;
+    --bad:#b91c1c; --warn:#b45309; --old:#9aa3af; --new:#2563eb;
+    --display:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    --body:"Segoe UI",system-ui,-apple-system,sans-serif;
+    --mono:"Consolas","Menlo",monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#14181f; --ink:#e7ecf3; --muted:#9aa5b5; --card:#1d242e; --line:#2f3a48;
+      --grid:#1a212b; --accent:#60a5fa; --good:#4ade80; --bad:#f87171; --warn:#fbbf24; --old:#6b7685; --new:#60a5fa; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--body);color:var(--ink);
+    background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px; min-height:100vh; line-height:1.5}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+  header{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px}
+  .kicker{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.04em}
+  h1{font-family:var(--display);margin:4px 0 6px;font-size:30px}
+  .big{margin:6px 0 14px;font-size:17px}
+  nav a{display:inline-block;margin:4px 8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+    color:var(--accent);text-decoration:none;font-size:14px;background:var(--card)}
+  nav a:hover{border-color:var(--accent)}
+  section.station{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px}
+  section.station h2{font-family:var(--display);margin:0 0 4px;font-size:22px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .mono{font-family:var(--mono)}
+  .eq{font-family:var(--mono);font-size:22px;padding:10px 14px;background:var(--paper);border:1px dashed var(--line);
+    border-radius:10px;display:inline-block;margin:4px 0 12px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:9px 14px;border-radius:10px;margin:4px 6px 4px 0}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.pick.right{border-color:var(--good);background:rgba(21,128,61,.12)}
+  button.pick.wrong{border-color:var(--bad);background:rgba(185,28,28,.10)}
+  button:disabled{opacity:.55;cursor:default}
+  .verdict{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+  .verdict.good{border-color:var(--good)} .verdict.bad{border-color:var(--bad)} .verdict.warn{border-color:var(--warn)}
+  .note{color:var(--muted);font-size:14px}
+  .hidden{display:none}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  .col{flex:1 1 280px}
+  svg text{font-family:var(--mono);fill:var(--ink)}
+  /* balance scale */
+  .scale{width:100%;max-width:560px;height:150px;margin:6px 0}
+  .stepline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:18px;margin:6px 0}
+  .stepline .lbl{font-family:var(--body);font-size:14px;color:var(--muted);min-width:70px}
+  .progress{height:8px;background:var(--grid);border-radius:999px;overflow:hidden;margin:6px 0 14px}
+  .progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+  .fade{transition:opacity .6s}
+  input[type=text]{font:inherit;font-size:18px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--paper);color:var(--ink);width:200px;font-family:var(--mono)}
+  label.opt{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;background:var(--paper)}
+  label.opt:hover{border-color:var(--accent)}
+  label.opt input{margin-right:8px}
+  .score{font-family:var(--display);font-size:18px}
+  .review li{margin:8px 0}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:30px}
+  .slider-wrap{margin:10px 0}
+  input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Grade 7 · Lesson 4.7 · Solving Two-Step Inequalities</div>
+  <h1>Two-Step Inequalities Lab</h1>
+  <p class="big">Big idea: solve a two-step inequality the same way you solve a two-step equation, undoing the addition or subtraction first and then the multiplication or division. The one extra rule: <strong>flip the symbol when you multiply or divide by a negative number.</strong></p>
+  <nav>
+    <a href="#s1">1 · Balance scale</a>
+    <a href="#s2">2 · Flip or keep?</a>
+    <a href="#s3">3 · Test scores</a>
+    <a href="#quiz">Exit quiz (12 questions)</a>
+  </nav>
+</header>
+
+<!-- STATION 1 -->
+<section class="station" id="s1">
+  <h2>Station 1 · Balance scale</h2>
+  <p class="sub">Solve <span class="mono">2x + 4 &lt; −2</span>. Each move must be done to <em>both</em> sides (the scale stays level). Three moves are shuffled; pick the correct one.</p>
+  <div class="eq" id="s1eq">2x + 4 &lt; −2</div>
+  <svg class="scale" id="scale" viewBox="0 0 560 150" aria-label="balance scale"></svg>
+  <div class="progress"><div id="s1prog"></div></div>
+  <div id="s1moves"></div>
+  <div id="s1verdict" class="verdict hidden"></div>
+  <div class="stepline" id="s1line"></div>
+  <div class="row" style="margin-top:8px">
+    <button id="s1back" class="hidden">← Back</button>
+    <button id="s1reset">Start over</button>
+  </div>
+</section>
+
+<!-- STATION 2 -->
+<section class="station" id="s2">
+  <h2>Station 2 · Flip or keep?</h2>
+  <p class="sub">Predict first. Start from <span class="mono">−2x ≤ 6</span> and divide both sides by −2.</p>
+  <div class="eq">−2x ≤ 6</div>
+  <p>Which symbol belongs in the new inequality?</p>
+  <div id="s2choices"></div>
+  <div id="s2result" class="hidden">
+    <div class="eq" id="s2ineq"></div>
+    <svg id="nl2" viewBox="0 0 560 90" style="width:100%;max-width:620px"></svg>
+    <p class="note">Test a value to check: pick a number on the line and see if it works in the ORIGINAL inequality.</p>
+    <div class="slider-wrap">
+      <label>Test x = <span class="mono" id="s2val">0</span></label>
+      <input type="range" id="s2slider" min="-6" max="4" step="1" value="0">
+    </div>
+    <div id="s2check" class="verdict"></div>
+    <button id="s2again">Try another prediction</button>
+  </div>
+</section>
+
+<!-- STATION 3 -->
+<section class="station" id="s3">
+  <h2>Station 3 · Real life: test scores</h2>
+  <p class="sub">Student B has scores 92, 98, 88 and 94. Student B wants an average of <strong>at least 90</strong> on five tests. Let <span class="mono">x</span> be the fifth score.</p>
+  <p>Step 1 · Choose the inequality that models the average:</p>
+  <div id="s3choices"></div>
+  <div id="s3type" class="hidden">
+    <p>Step 2 · Choose the solution. What is the least score Student B needs?</p>
+    <div id="s3solve"></div>
+    <div id="s3verdict" class="verdict hidden"></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="station" id="quiz">
+  <h2>Exit quiz · 12 questions</h2>
+  <p class="sub">One question per screen. Choose one answer for each question, then press Submit.</p>
+  <div class="progress"><div id="qprog"></div></div>
+  <div class="score" id="qscore">Score: 0</div>
+  <div id="qbody" style="margin-top:12px"></div>
+  <div id="qresults" class="hidden"></div>
+</section>
+
+<footer>Two-Step Inequalities Lab · Lesson 4.7</footer>
+</main>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const MINUS = "−";
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = (s) => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- STATION 1: balance scale ---------- */
+const S1 = {
+  step: 0,
+  // Each step: the eq shown, the correct move, and wrong moves with explanations
+  steps: [
+    {
+      eq: "2x + 4 < −2",
+      correct: { label: "Subtract 4 from both sides", left: "2x", right: "−6", after: "2x < −6", tilt: 0,
+        why: "Subtracting 4 from both sides undoes the +4 and keeps the scale balanced. Result: 2x < −6." },
+      wrong: [
+        { label: "Add 4 to both sides", tilt: 0, balanced: true, why: "Balanced, but it makes the left side bigger, not simpler. The x-term is still not alone. Undo the +4 by subtracting instead." },
+        { label: "Subtract 4 from the left side only", tilt: -1, why: "Not balanced! The scale tips. Every move has to be done to both sides." }
+      ],
+      scaleLeft: "2x + 4", scaleRight: "−2"
+    },
+    {
+      eq: "2x < −6",
+      correct: { label: "Divide both sides by 2", left: "x", right: "−3", after: "x < −3", tilt: 0,
+        why: "Dividing both sides by a POSITIVE 2 keeps the symbol the same. Solution: x < −3." },
+      wrong: [
+        { label: "Multiply both sides by 2", tilt: 0, balanced: true, why: "Balanced, but it makes 2x bigger instead of isolating x. Divide to undo the ×2." },
+        { label: "Divide the left side only", tilt: -1, why: "Not balanced! Divide both sides." }
+      ],
+      scaleLeft: "2x", scaleRight: "−6"
+    }
+  ]
+};
+
+function drawScale(leftText, rightText, tilt) {
+  const cx = 280, base = 120, beam = 40;
+  const angle = tilt * 10;
+  const lx = cx - 170, rx = cx + 170;
+  const ly = base - beam + (-angle) * 1.6 + 0, ry = base - beam + angle * 1.6;
+  $("scale").innerHTML = `
+    <line x1="${cx}" y1="30" x2="${cx}" y2="${base+14}" stroke="var(--muted)" stroke-width="4"/>
+    <rect x="${cx-40}" y="${base+14}" width="80" height="10" rx="4" fill="var(--muted)"/>
+    <g transform="rotate(${angle} ${cx} 30)">
+      <line x1="${lx}" y1="30" x2="${rx}" y2="30" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <line x1="${lx}" y1="30" x2="${lx}" y2="${ly+50}" stroke="var(--muted)" stroke-width="2"/>
+    <line x1="${rx}" y1="30" x2="${rx}" y2="${ry+50}" stroke="var(--muted)" stroke-width="2"/>
+    <path d="M${lx-60} ${ly+50} h120 l-20 26 h-80 z" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M${rx-60} ${ry+50} h120 l-20 26 h-80 z" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="${lx}" y="${ly+68}" text-anchor="middle" font-size="16">${esc(leftText)}</text>
+    <text x="${rx}" y="${ry+68}" text-anchor="middle" font-size="16">${esc(rightText)}</text>`;
+}
+
+function renderS1() {
+  const st = S1.steps[S1.step];
+  $("s1eq").textContent = st.eq;
+  $("s1prog").style.width = ((S1.step) / S1.steps.length * 100 + (S1.step === S1.steps.length ? 100 : 0)) + "%";
+  drawScale(st.scaleLeft, st.scaleRight, 0);
+  $("s1verdict").className = "verdict hidden";
+  const options = shuffle([{...st.correct, ok: true}, ...st.wrong.map(w => ({...w, ok: false}))]);
+  $("s1moves").innerHTML = "";
+  options.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "pick";
+    b.textContent = o.label;
+    b.onclick = () => chooseS1(o, options);
+    $("s1moves").appendChild(b);
+  });
+  $("s1back").classList.toggle("hidden", S1.step === 0);
+  $("s1back").onclick = () => { S1.step = Math.max(0, S1.step - 1); renderS1(); };
+}
+
+function chooseS1(o, all) {
+  document.querySelectorAll("#s1moves button").forEach(b => b.disabled = true);
+  const v = $("s1verdict");
+  const btns = [...document.querySelectorAll("#s1moves button")];
+  const idx = all.indexOf(o);
+  btns[idx].classList.add(o.ok ? "right" : "wrong");
+  if (o.ok) {
+    const st = S1.steps[S1.step];
+    drawScale(o.left || st.scaleLeft, o.right || st.scaleRight, 0);
+    v.className = "verdict good";
+    v.innerHTML = `✓ ${esc(o.why)}`;
+    // show next step or finish
+    if (S1.step < S1.steps.length - 1) {
+      // move on automatically after a short pause so the feedback can be read
+      setTimeout(() => { S1.step++; renderS1(); }, 1500);
+    } else {
+      S1.step = S1.steps.length;
+      v.innerHTML += `<br><br><strong>Final: x &lt; −3.</strong> ✓ Check: x = −4 gives 2(−4)+4 = −4 &lt; −2 ✓. x = −2 gives 0 &lt; −2 is false ✗.`;
+      $("s1prog").style.width = "100%";
+      const again = document.createElement("button");
+      again.textContent = "Start over";
+      again.onclick = () => { S1.step = 0; renderS1(); };
+      v.appendChild(document.createElement("br"));
+      v.appendChild(again);
+    }
+    $("s1line").innerHTML = S1.steps.slice(0, Math.min(S1.step + 1, S1.steps.length)).map((s, i) =>
+      `<span class="lbl">Step ${i + 1}</span><span>${esc(s.eq)}</span>`).join(" <span>→</span> ")
+      + (S1.step >= S1.steps.length ? ` <span>→</span> <span>x &lt; −3</span>` : "");
+  } else {
+    v.className = "verdict bad";
+    v.innerHTML = `✗ ${esc(o.why)}`;
+    const retry = document.createElement("button");
+    retry.textContent = "Try again";
+    retry.onclick = () => renderS1();
+    v.appendChild(document.createElement("br"));
+    v.appendChild(retry);
+  }
+  v.classList.remove("hidden");
+  $("s1back").classList.add("hidden");
+  $("s1prog").style.width = (S1.step / S1.steps.length * 100) + "%";
+}
+$("s1reset").onclick = () => { S1.step = 0; $("s1line").innerHTML = ""; renderS1(); };
+
+/* ---------- STATION 2: flip or keep ---------- */
+function drawNumberLine(svgId, from, to, shadeFrom, open, dirRight) {
+  const w = 560, x0 = 40, x1 = 520, y = 40;
+  const sx = (v) => x0 + (v - from) * (x1 - x0) / (to - from);
+  let ticks = "";
+  for (let v = from; v <= to; v++) {
+    ticks += `<line x1="${sx(v)}" y1="${y-6}" x2="${sx(v)}" y2="${y+6}" stroke="var(--muted)"/>
+      <text x="${sx(v)}" y="${y+26}" text-anchor="middle" font-size="13">${v < 0 ? MINUS + (-v) : v}</text>`;
+  }
+  const end = dirRight ? x1 + 6 : x0 - 6;
+  $(svgId).innerHTML = `
+    <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>
+    ${ticks}
+    <line x1="${sx(shadeFrom)}" y1="${y}" x2="${dirRight ? x1 : x0}" y2="${y}" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="${sx(shadeFrom)}" cy="${y}" r="7" fill="${open ? 'var(--card)' : 'var(--accent)'}" stroke="var(--accent)" stroke-width="2.5"/>`;
+}
+
+const S2 = { correct: "≥", ans: "x ≥ −3" };
+function renderS2() {
+  $("s2result").classList.add("hidden");
+  $("s2choices").innerHTML = "";
+  [["keep", "Keep ≤ (no flip)"], ["flip", "Flip to ≥ (reverse)"]].forEach(([k, label]) => {
+    const b = document.createElement("button");
+    b.className = "pick"; b.textContent = label;
+    b.onclick = () => pickS2(k, b);
+    $("s2choices").appendChild(b);
+  });
+}
+function pickS2(k) {
+  document.querySelectorAll("#s2choices button").forEach(b => b.disabled = true);
+  const good = k === "flip";
+  const btns = document.querySelectorAll("#s2choices button");
+  btns[good ? 1 : 0].classList.add("right");
+  if (!good) btns[0].classList.add("wrong");
+  const r = $("s2result");
+  r.classList.remove("hidden");
+  $("s2ineq").innerHTML = `−2x ≤ 6 &nbsp;→&nbsp; x ${good ? "≥" : "≤"} −3`;
+  drawNumberLine("nl2", -6, 4, -3, false, true);
+  $("s2slider").value = 0; updateS2(0);
+  const msg = good
+    ? `✓ Dividing by a negative number reverses the symbol. The solution is x ≥ −3.`
+    : `✗ Not quite. Dividing by −2 is a negative division, so the symbol must reverse. The solution is x ≥ −3 (the symbol flips to ≥).`;
+  r.insertAdjacentHTML("afterbegin", `<div class="verdict ${good ? 'good' : 'bad'}">${msg}</div>`);
+  // show the number-line answer as x ≥ −3 when keeping the symbol is wrong
+  if (!good) $("s2ineq").innerHTML = `−2x ≤ 6 &nbsp;→&nbsp; x ≥ −3`;
+}
+function updateS2(v) {
+  $("s2val").textContent = v < 0 ? MINUS + (-v) : v;
+  const orig = -2 * v <= 6;
+  const sol = v >= -3;
+  $("s2check").className = "verdict " + (orig ? "good" : "bad");
+  $("s2check").innerHTML = `Original: −2(${v < 0 ? MINUS + (-v) : v}) ≤ 6 → ${-2 * v} ≤ 6 is <strong>${orig ? "true ✓" : "false ✗"}</strong>. ` +
+    `${sol === orig ? "The flipped answer x ≥ −3 agrees with it." : "Mismatch: check the symbol."}`;
+}
+$("s2slider").oninput = (e) => updateS2(+e.target.value);
+$("s2again").onclick = renderS2;
+renderS2();
+
+/* ---------- STATION 3: test scores ---------- */
+const S3choices = [
+  { t: "(92 + 98 + 88 + 94 + x) ÷ 5 ≥ 90", ok: true,  why: "✓ The average of five tests is the sum divided by 5, and it must be at least 90." },
+  { t: "92 + 98 + 88 + 94 + x ≥ 90", ok: false, why: "✗ That adds the scores but forgets to divide by 5 for the average." },
+  { t: "(92 + 98 + 88 + 94) ÷ x ≥ 90", ok: false, why: "✗ The fifth score x goes in the numerator as a sum, not the denominator." }
+];
+function renderS3() {
+  $("s3type").classList.add("hidden");
+  $("s3verdict").classList.add("hidden");
+  buildS3Solve();
+  $("s3choices").innerHTML = "";
+  shuffle(S3choices).forEach(c => {
+    const b = document.createElement("button");
+    b.className = "pick"; b.textContent = c.t;
+    b.onclick = () => {
+      document.querySelectorAll("#s3choices button").forEach(x => x.disabled = true);
+      b.classList.add(c.ok ? "right" : "wrong");
+      const v = $("s3verdict");
+      v.className = "verdict " + (c.ok ? "good" : "bad");
+      v.innerHTML = c.why + (c.ok ? "" : " Try again with a different choice.");
+      if (c.ok) $("s3type").classList.remove("hidden");
+      else v.insertAdjacentHTML("beforeend", "<br><button onclick='renderS3()'>Try again</button>");
+      v.classList.remove("hidden");
+    };
+    $("s3choices").appendChild(b);
+  });
+}
+function checkS3() {
+  const ok = parseInequality($("s3ans").value, ">=", 78);
+  const v = $("s3verdict");
+  v.classList.remove("hidden");
+  v.className = "verdict " + (ok ? "good" : "bad");
+  v.innerHTML = ok
+    ? "✓ x ≥ 78. Check: 92 + 98 + 88 + 94 + 78 = 450, and 450 ÷ 5 = 90. So 78 is the least score that works."
+    : "✗ Solve (372 + x) ÷ 5 ≥ 90. Multiply both sides by 5 to get 372 + x ≥ 450, then subtract 372. Answer: x ≥ 78.";
+}
+function buildS3Solve() {
+  const box = $("s3solve");
+  box.innerHTML = "";
+  [["x ≥ 78", true], ["x ≥ 90", false], ["x ≥ 72", false], ["x ≥ 85", false]].forEach(([t, ok]) => {
+    const b = document.createElement("button");
+    b.className = "pick"; b.textContent = t;
+    b.onclick = () => {
+      box.querySelectorAll("button").forEach(x => x.disabled = true);
+      b.classList.add(ok ? "right" : "wrong");
+      const v = $("s3verdict");
+      v.classList.remove("hidden");
+      v.className = "verdict " + (ok ? "good" : "bad");
+      v.innerHTML = ok
+        ? "✓ x ≥ 78. Check: 92 + 98 + 88 + 94 + 78 = 450, and 450 ÷ 5 = 90."
+        : "✗ Solve (372 + x) ÷ 5 ≥ 90: multiply by 5 to get 372 + x ≥ 450, then subtract 372. Answer: x ≥ 78.";
+    };
+    box.appendChild(b);
+  });
+}
+renderS3();
+
+/* ---------- answer parsing ---------- */
+function normalise(s) {
+  return String(s).trim().replace(/\s+/g, "").replace(/[−–—]/g, "-").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/=</g, "<=").replace(/=>/g, ">=");
+}
+// accepts "x>=78", "x ≥ 78", ">=78", "78" when op is not required
+function parseInequality(input, op, val) {
+  const s = normalise(input);
+  const m = s.match(/^[a-z]?(<=|>=|<|>)(-?\d+(\.\d+)?)$/i);
+  if (!m) return false;
+  return m[1] === op && Math.abs(parseFloat(m[2]) - val) < 1e-9;
+}
+function parseNumber(input, val) {
+  const s = normalise(input).replace(/^[a-z]=?/i, "");
+  const n = Number(s);
+  return !isNaN(n) && s !== "" && Math.abs(n - val) < 1e-9;
+}
+
+/* ---------- EXIT QUIZ ---------- */
+const QUIZ = [
+  { type: "mc", q: "Solve 6y − 7 > 5.", choices: ["y > 2", "y < 2", "y > 4", "y < 4"], correct: 0,
+    show: "y > 2", why: "Add 7: 6y > 12. Divide by 6: y > 2." },
+  { type: "mc", q: "Solve 4 − 3d ≥ 19.", choices: ["d ≥ −5", "d ≤ −5", "d ≥ 5", "d ≤ 5"], correct: 1,
+    why: "Subtract 4: −3d ≥ 15. Divide by −3 and FLIP the symbol: d ≤ −5." },
+  { type: "mc", q: "Solve w ÷ (−4) + 8 > 9.", choices: ["w > 4", "w < 4", "w > −4", "w < −4"], correct: 3,
+    why: "Subtract 8: w ÷ (−4) > 1. Multiply by −4 and flip: w < −4." },
+  { type: "mc", q: "Solve 2(k − 5) < 6.", choices: ["k < 8", "k > 8", "k < 4", "k > 4"], correct: 0,
+    why: "Distribute: 2k − 10 < 6, so 2k < 16, so k < 8. No flip, since we divided by a positive number." },
+  { type: "mc", q: "Solve −4(n − 10) < 32.", choices: ["n > 2", "n < 2", "n > −2", "n < −2"], correct: 0,
+    show: "n > 2", why: "Distribute: −4n + 40 < 32. Subtract 40: −4n < −8. Divide by −4 and flip: n > 2." },
+  { type: "mc", q: "Spot the mistake. A student solves −2x + 3 > 7:\n−2x > 4, then x > −2. What went wrong?",
+    choices: ["Nothing, it is correct", "The 3 should have been added", "The symbol should have flipped when dividing by −2", "The student should have multiplied by 2"], correct: 2,
+    why: "Dividing by −2 is a negative division, so the symbol must flip. Correct answer: x < −2." },
+  { type: "mc", q: "A squad orders T-shirts at $18 each. The price drops $0.15 per shirt ordered. The price must be no more than $16.35. Solve 18 − 0.15n ≤ 16.35. What is the least number of shirts?", choices: ["9", "10", "11", "12"], correct: 2,
+    show: "11", why: "Subtract 18: −0.15n ≤ −1.65. Divide by −0.15 and flip: n ≥ 11." },
+  { type: "mc", q: "A fair pays $3000 to rent a ride. Each token costs $4. Solve 4x − 3000 ≥ 750. Give the least whole number of tokens.", choices: ["937", "938", "939", "940"], correct: 1,
+    show: "938", why: "4x ≥ 3750, so x ≥ 937.5. Tokens come in whole numbers, so round up to 938." },
+  { type: "mc", q: "A cave explorer is at −38 feet and moves −12 feet per minute. Solve −12x − 38 < −200. How many minutes until the explorer is deeper than −200 feet?", choices: ["11.5 minutes", "12.5 minutes", "13.5 minutes", "14.5 minutes"], correct: 2,
+    show: "13.5", why: "−12x < −162. Divide by −12 and flip: x > 13.5 minutes." },
+  { type: "mc", q: "Which value of a is a solution of 3(a + 5) < 9?", choices: ["a = −5", "a = −3", "a = −1", "a = 0"], correct: 0,
+    why: "Solve: 3a + 15 < 9, so 3a < −6, so a < −2. Only a = −5 is in that set." },
+  { type: "mc", q: "Solve 5(g + 4) > 15.", choices: ["g > −1", "g < −1", "g > 2", "g < 2"], correct: 0,
+    show: "g > −1", why: "Distribute: 5g + 20 > 15. Subtract 20: 5g > −5. Divide by 5: g > −1." },
+  { type: "mc", q: "Solve 7 − m ≥ 2.", choices: ["m ≤ 5", "m ≥ 5", "m ≤ −5", "m ≥ −5"], correct: 0,
+    why: "Subtract 7: −m ≥ −5. Multiply by −1 and flip the symbol: m ≤ 5." }
+];
+
+let qi = 0, qRes = [], qScore = 0;
+function renderQ() {
+  const body = $("qbody");
+  $("qprog").style.width = (qi / QUIZ.length * 100) + "%";
+  $("qscore").textContent = `Score: ${qScore} / ${qi}`;
+  if (qi >= QUIZ.length) return finishQuiz();
+  const q = QUIZ[qi];
+  let html = `<div class="note">Question ${qi + 1} of ${QUIZ.length}</div><p style="font-size:18px;white-space:pre-line">${esc(q.q)}</p>`;
+  if (q.type === "mc") {
+    const order = shuffle(q.choices.map((c, i) => i));
+    html += order.map(i => `<label class="opt"><input type="radio" name="qa" value="${i}">${esc(q.choices[i])}</label>`).join("");
+    html += `<button class="primary" id="qsubmit">Submit</button>`;
+  } else {
+    html += `<input type="text" id="qtext" autocomplete="off" placeholder="Type here"> <button class="primary" id="qsubmit">Submit</button>`;
+  }
+  html += `<div id="qfeed"></div>`;
+  body.innerHTML = html;
+  $("qsubmit").onclick = submitQ;
+  const t = $("qtext");
+  if (t) { t.focus(); t.addEventListener("keydown", e => { if (e.key === "Enter") submitQ(); }); }
+}
+function submitQ() {
+  const q = QUIZ[qi];
+  if ($("qsubmit").disabled) return;
+  let ok, given;
+  if (q.type === "mc") {
+    const sel = document.querySelector("input[name=qa]:checked");
+    if (!sel) return;
+    const pick = +sel.value;
+    ok = pick === q.correct;
+    given = q.choices[pick];
+    document.querySelectorAll("label.opt").forEach(l => l.style.pointerEvents = "none");
+  } else {
+    const txt = $("qtext").value;
+    if (!txt.trim()) return;
+    given = txt;
+    ok = q.type === "ineq" ? parseInequality(txt, q.op, q.val) : parseNumber(txt, q.val);
+    $("qtext").disabled = true;
+  }
+  $("qsubmit").disabled = true;
+  if (ok) qScore++;
+  qRes.push({ q: q.q.split("\n")[0], given, ok, answer: q.type === "mc" ? q.choices[q.correct] : q.show, why: q.why });
+  $("qscore").textContent = `Score: ${qScore} / ${qi + 1}`;
+  $("qfeed").innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}">${ok ? "✓ Correct." : "✗ Not quite. Answer: " + esc(q.type === "mc" ? q.choices[q.correct] : q.show)}<br><span class="note">${esc(q.why)}</span></div>
+    <button class="primary" id="qnext">${qi + 1 < QUIZ.length ? "Next question →" : "See results"}</button>`;
+  $("qnext").onclick = () => { qi++; renderQ(); };
+}
+function finishQuiz() {
+  const pct = Math.round(qScore / QUIZ.length * 100);
+  const band = pct >= 90 ? "Excellent. You can solve two-step inequalities and handle the sign flip." :
+               pct >= 70 ? "Good work. Review the questions you missed, paying attention to the sign flip." :
+               "Keep going. Go back to the balance scale and the flip station, then try again.";
+  $("qbody").innerHTML = "";
+  const missed = qRes.filter(r => !r.ok);
+  $("qprog").style.width = "100%";
+  $("qresults").classList.remove("hidden");
+  $("qresults").innerHTML = `
+    <div class="eq" style="font-size:28px">${qScore} / ${QUIZ.length} · ${pct}%</div>
+    <p>${band}</p>
+    ${missed.length ? `<h3>Review: missed questions</h3><ul class="review">${missed.map(m =>
+      `<li><strong>${esc(m.q)}</strong><br>Your answer: ${esc(m.given)}<br>Correct: <span class="mono">${esc(m.answer)}</span><br><span class="note">${esc(m.why)}</span></li>`).join("")}</ul>`
+      : "<p>Perfect score. Well done.</p>"}
+    <button class="primary" id="qagain">Try again</button>`;
+  $("qagain").onclick = () => { qi = 0; qScore = 0; qRes = []; $("qresults").classList.add("hidden"); renderQ(); };
+  $("qscore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+}
+renderS1();
+renderQ();
+</script>
+</body>
+</html>
