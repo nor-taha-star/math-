@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Substitution Quest</title>
+<style>
+/* Layout: one centred game card on the squared site background; HUD on top, level path, then one question per screen. Single light look to match the class website. */
+:root{color-scheme:light;
+  --bg:#eaf0f8;--grid:#dbe4f1;--card:#ffffff;--line:#c9d4e6;--shadow:#c3cfe3;--ink:#18233a;--muted:#5a6680;
+  --teal:#0f8b8d;--blue:#2b59c3;--plum:#8a4fbf;--amber:#e8962a;--coral:#e2708a;
+  --ok:#2f8f4e;--okbg:#e2f4e8;--no:#c4434f;--nobg:#fbe3e6;
+  --head:"Fredoka","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:17px/1.5 var(--body);padding-inline:16px;padding-block:24px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--shadow);padding:22px}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,2.8rem);color:var(--blue)}
+h2{font-size:1.5rem}
+p{margin:0}
+button{font:600 1.05rem var(--head);border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:transform .1s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--shadow)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+.go{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 0 #0a6668}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-weight:700;display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 220px}
+input{font:1.05rem var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero svg{flex:none;width:130px;height:auto}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.lv{border-radius:16px;padding:10px 14px;color:#fff}
+.lv b{font-family:var(--head);display:block;font-size:1.1rem}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{font:600 1rem var(--head);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:4px 14px;display:inline-flex;gap:6px;align-items:center}
+.path{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font:600 .7rem var(--head);color:var(--muted)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}.dot.no{background:var(--no);border-color:var(--no);color:#fff}.dot.now{border-color:var(--amber);box-shadow:0 0 0 3px #f7d9ad}
+.gap{width:10px}
+.qhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font:600 .85rem var(--head);color:#fff;border-radius:999px;padding:3px 12px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.85em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.q{font:600 clamp(1.3rem,4.5vw,1.8rem) var(--head);overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opts button{text-align:left;font-size:1.2rem;padding:14px 16px}
+.opts button.ok,.chip.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opts button.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.build{min-height:58px;border:2px dashed var(--line);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:600 1.4rem var(--head);background:var(--bg)}
+.build .ph{color:var(--muted);font:400 1rem var(--body)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:1.25rem;padding:8px 16px;background:#fff}
+.fb{border-radius:16px;padding:12px 16px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no)}
+.fb span{display:block;color:var(--ink);font-weight:400;margin-top:4px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{animation:pp .35s}@keyframes pp{50%{transform:scale(1.04)}}
+.banner{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.stars{display:flex;gap:8px;justify-content:center}
+.big{font:700 3rem var(--head);color:var(--teal);line-height:1}
+.miss{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.am text{font:700 14px var(--head);fill:var(--ink);text-anchor:middle}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const $=id=>document.getElementById(id);
+const SEND_URL='https://script.google.com/macros/s/AKfycbxqxWcG4jS6gWBLKroZBscjhfJEBmSRwIjZ4OtamJe55XvdfLjX0Jj9j2xgfPAr0Mbu6g/exec';
+const GAME="Substitution Quest",CHAPTER="Lesson 5.2";
+const LV=[{"n": "Level 1", "t": "Get It Alone", "c": "var(--teal)"}, {"n": "Level 2", "t": "Replace", "c": "var(--blue)"}, {"n": "Level 3", "t": "Solve and Check", "c": "var(--plum)"}];
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const Q=[
+ {l:0,k:'mc',q:'Which variable is easiest to get alone in x − 3y = 5?',a:'x',o:['y','neither'],w:'x has no number in front of it.'},
+ {l:0,k:'build',q:'Get x alone:  x − 3y = 5  →  x =',a:['3y','+ 5'],o:['− 5','−3y','5y'],w:'Add 3y to both sides: x = 3y + 5.'},
+ {l:0,k:'tf',q:'True or false?  In y = 2x + 1, y is already alone.',a:'True',w:'y is by itself on one side, so you can substitute 2x + 1 for y.'},
+ {l:0,k:'mc',q:'Solve 2x + y = 7 for y.',a:'y = −2x + 7',o:['y = 2x + 7','y = 7 − x','y = 2x − 7'],w:'Subtract 2x from both sides.'},
+ {l:1,k:'mc',q:'y = 2x and x + y = 9. After substituting you get...',a:'x + 2x = 9',o:['2x + y = 9','x + 2 = 9','x + y = 2x'],w:'Replace y with 2x.'},
+ {l:1,k:'build',q:'Substitute y = −2x − 9 into 6x − 5y = −19:',a:['6x','− 5(−2x − 9)','= −19'],o:['− 5 − 2x − 9','= 19'],w:'Use brackets: −5 multiplies the whole expression.'},
+ {l:1,k:'tf',q:'True or false?  2x − (−3x + 1) = 2x − 3x + 1',a:'False',w:'The minus changes both signs: 2x + 3x − 1.'},
+ {l:1,k:'mc',q:'Substitute x = 6y − 7 into 4x + y = −3:',a:'4(6y − 7) + y = −3',o:['4 · 6y − 7 + y = −3','6y − 7 + 4y = −3','4x + 6y − 7 = −3'],w:'4 multiplies both 6y and −7, so use brackets.'},
+ {l:2,k:'mc',q:'Solve y = 2x and x + y = 9.',a:'(3, 6)',o:['(6, 3)','(2, 7)','(3, 3)'],w:'x + 2x = 9 → x = 3, then y = 2(3) = 6.'},
+ {l:2,k:'build',q:'Solve y = x + 3 and y = −2x. Build the solution:',a:['x = −1','y = 2'],o:['x = 1','y = −2','y = 3'],w:'x + 3 = −2x → 3x = −3 → x = −1, then y = −2(−1) = 2.'},
+ {l:2,k:'tf',q:'True or false?  (−4, −1) is the solution of y = −2x − 9 and 6x − 5y = −19.',a:'True',w:'−2(−4) − 9 = −1 ✓ and 6(−4) − 5(−1) = −19 ✓.'},
+ {l:2,k:'mc',q:'A play sold 120 tickets for $460: x + y = 120 and 5x + 3y = 460. How many adult tickets (x)?',a:'50',o:['70','120','92'],w:'x = 120 − y; 5(120 − y) + 3y = 460 → y = 70, so x = 50.'}];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={};
+const flame='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1C9 5 13 7 13 11.5A5 5 0 0 1 3 11.5C3 8.5 5 7.5 5.5 5C7 6.5 7 8 7 8C8 6 8.5 3.5 8 1Z" fill="#e8962a"/></svg>';
+const star=(on)=>`<svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="${on?'#e8962a':'#dbe4f1'}" stroke="${on?'#c97a12':'#c9d4e6'}" stroke-width="1.2"/></svg>`;
+
+function start(){
+  $('app').innerHTML=`<div class="card hero">
+   <svg viewBox="0 0 140 120" role="img" aria-label="Two crossing lines with a swap arrow">
+<path d="M10 100L130 20" stroke="#2b59c3" stroke-width="4"/><path d="M10 30L130 100" stroke="#e8962a" stroke-width="4"/><circle cx="64" cy="64" r="8" fill="#2f8f4e" stroke="#fff" stroke-width="2"/>
+<path d="M30 12Q70 -6 110 12" stroke="#e2708a" stroke-width="3" fill="none"/><path d="M104 6l6 6-8 3" stroke="#e2708a" stroke-width="3" fill="none"/></svg>
+   <div style="display:flex;flex-direction:column;gap:8px;flex:1 1 280px;min-width:0"><h1>Substitution Quest</h1>
+   <p>Grade 8 · Lesson 5.2 · 12 questions in 3 levels. Every correct answer earns 100 points, and a streak of correct answers earns bonus points.</p></div></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+   <div class="levels">${LV.map(l=>`<div class="lv" style="background:${l.c}"><b>${l.n}</b>${l.t}</div>`).join('')}</div>
+   <div class="row"><label for="nm">Your name<input id="nm" autocomplete="name" placeholder="First and last name"></label><label for="cl">Your class<input id="cl" placeholder="e.g. 8-A"></label></div>
+   <p id="err" style="color:var(--no);font-weight:700" aria-live="polite"></p>
+   <div><button class="go" id="startB">Start the quest</button></div></div>`;
+  $('startB').onclick=()=>{const n=$('nm').value.trim(),c=$('cl').value.trim();if(!n||!c){$('err').textContent='Write your name and your class to start.';return}
+    S={name:n,cls:c,i:0,score:0,streak:0,best:0,res:[],t0:Date.now(),order:Q.map(q=>q.o?shuf(q.k==='build'?[...q.a,...q.o]:[q.a,...q.o]):null)};level(0)}}
+
+function level(l){$('app').innerHTML=`<div class="card banner"><span class="tag" style="background:${LV[l].c};font-size:1rem">${LV[l].n}</span><h2 style="font-size:2rem">${LV[l].t}</h2>
+  <p>${["Choose the variable with no number in front of it.","Put the expression in brackets when you substitute.","Find one value, then go back for the other. Write (x, y)."][l]}</p><button class="go" id="lgo">Let's go</button></div>`;$('lgo').onclick=show;$('lgo').focus()}
+
+function hud(){return `<div class="card hud"><span class="pill">Question ${S.i+1} / ${Q.length}</span><span class="pill">Score ${S.score}</span><span class="pill">${flame} Streak ${S.streak}</span>
+  <div class="path" aria-label="Progress">${Q.map((q,j)=>(j&&q.l!==Q[j-1].l?'<span class="gap"></span>':'')+`<span class="dot ${j<S.i?(S.res[j]?'ok':'no'):j===S.i?'now':''}">${j+1}</span>`).join('')}</div></div>`}
+
+function show(){const q=Q[S.i],L=LV[q.l];let ans=[];
+  let body='';
+  if(q.k==='mc')body=`<div class="opts" id="opts">${S.order[S.i].map(o=>`<button>${o}</button>`).join('')}</div>`;
+  if(q.k==='tf')body=`<div class="opts" id="opts"><button>True</button><button>False</button></div>`;
+  if(q.k==='build')body=`<div class="build" id="bl"><span class="ph">Tap the pieces in order</span></div><div class="chips" id="chips">${S.order[S.i].map(o=>`<button class="chip">${o}</button>`).join('')}</div><div class="row"><button id="clr">Clear</button><button class="go" id="chk" disabled>Check</button></div>`;
+  $('app').innerHTML=hud()+`<div class="card" id="qc" style="display:flex;flex-direction:column;gap:16px"><div class="qhead"><span class="tag" style="background:${L.c}">${L.n}: ${L.t}</span></div>
+   <div class="q">${q.q}</div>${q.fig||''}${body}<div id="fb" aria-live="polite"></div><div class="row" id="nxw"></div></div>`;
+  const done=(ok,given)=>{S.res[S.i]=ok;if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.score+=100+(S.streak>1?25*(S.streak-1):0)}else S.streak=0;
+    if(!ok)S.miss=(S.miss||[]).concat(`Q${S.i+1}: ${q.q.replace(/^.*?:\s*/,'')}`);
+    $('qc').classList.add(ok?'pop':'shake');
+    $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?(S.streak>1?`Correct! Streak bonus +${25*(S.streak-1)}`:'Correct! +100'):'Not quite. The answer is '+(Array.isArray(q.a)?q.a.join(' '):q.a)+'.'}<span>${q.w}</span></div>`;
+    const last=S.i===Q.length-1,nb=document.createElement('button');nb.className='go';nb.textContent=last?'See my results':'Next question';
+    nb.onclick=()=>{S.i++;if(last)results();else if(Q[S.i].l!==q.l)level(Q[S.i].l);else show()};$('nxw').append(nb);nb.focus()};
+  if(q.k!=='build'){$('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=b.textContent===q.a;
+    $('opts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok)})}
+  else{const draw=()=>{$('bl').innerHTML=ans.length?ans.map(a=>`<span>${a}</span>`).join(''):'<span class="ph">Tap the pieces in order</span>';$('chk').disabled=ans.length===0};
+    $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{ans.push(b.textContent);b.disabled=true;draw()});
+    $('clr').onclick=()=>{ans=[];$('chips').querySelectorAll('button').forEach(b=>b.disabled=false);draw()};
+    $('chk').onclick=()=>{const ok=ans.join('|')===q.a.join('|');$('chips').querySelectorAll('button').forEach(b=>{b.disabled=true;if(q.a.includes(b.textContent))b.classList.add('ok')});$('clr').disabled=true;$('chk').disabled=true;done(ok)}}}
+
+function code(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1000003;return h.toString(36).toUpperCase()}
+
+function results(){const c=S.res.filter(Boolean).length,mins=Math.max(1,Math.round((Date.now()-S.t0)/60000)),st=c>=11?3:c>=8?2:c>=5?1:0;
+  const when=new Date().toLocaleString(),ck=code(S.name+S.cls+S.score+c+mins);
+  S.payload={game:GAME,chapter:CHAPTER,name:S.name,cls:S.cls,score:S.score,correct:c,total:Q.length,mins,when,code:ck,missed:(S.miss||[]).join('; ')};
+  $('app').innerHTML=`<div class="card banner"><h2 style="font-size:2rem">Quest complete, ${S.name.replace(/</g,'&lt;')}!</h2>
+   <div class="stars">${star(st>0)}${star(st>1)}${star(st>2)}</div>
+   <div class="big">${S.score} points</div>
+   <p><b>${c} / ${Q.length}</b> correct · best streak ${S.best} · ${mins} min · check code <b>${ck}</b></p>
+   <p>${st===3?'Outstanding! You are a Substitution master.':st===2?'Great work! Review the questions you missed below.':st===1?'Good start. Try the quest again to earn more stars.':'Keep practicing, then play again.'}</p>
+   <div class="row" style="justify-content:center"><button class="go" id="send">Send to my teacher</button><button id="again">Play again</button></div>
+   <p id="sent" aria-live="polite" style="font-weight:700"></p></div>
+   ${S.miss&&S.miss.length?`<div class="card"><h2>Review</h2><ul class="miss">${S.miss.map(m=>`<li>${m}</li>`).join('')}</ul></div>`:''}`;
+  $('again').onclick=start;
+  $('send').onclick=()=>{$('send').disabled=true;$('sent').textContent='Sending…';
+    try{fetch(SEND_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S.payload)})
+      .then(()=>{$('sent').style.color='var(--ok)';$('sent').textContent='Sent! Your teacher has your result.'})
+      .catch(()=>{$('sent').style.color='var(--no)';$('sent').textContent='Could not send. Check your internet connection and press Send again.';$('send').disabled=false})}
+    catch(e){$('sent').style.color='var(--no)';$('sent').textContent='Could not send from this page.';$('send').disabled=false}}}
+start();
+</script>
+</body>
+</html>
