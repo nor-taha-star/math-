@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratios and Rates Lab</title>
+<style>
+/* Layout: graph-paper workbook, one column of lab stations; the number line is the hero of each station. */
+:root{
+  --bg:#eef2f9; --grid:#d9e1ef; --sheet:#ffffff; --ink:#17233b; --muted:#566381; --line:#cfd8e8;
+  --accent:#2f4bd8; --accent-ink:#ffffff; --soft:#e4e9fb; --center:#c2731a; --bcol:#8a3fc7;
+  --good:#1d7f55; --good-bg:#dff3e9; --bad:#b93a33; --bad-bg:#fbe4e2;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111727; --grid:#1b2438; --sheet:#182033; --ink:#e9edf7; --muted:#9aa6c2; --line:#2c3852;
+  --accent:#8ea2ff; --accent-ink:#0f1630; --soft:#232e4d; --center:#f0a851; --bcol:#c9a2ff;
+  --good:#6fd6a6; --good-bg:#173a2c; --bad:#ff9a92; --bad-bg:#44201e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111727; --grid:#1b2438; --sheet:#182033; --ink:#e9edf7; --muted:#9aa6c2; --line:#2c3852;
+  --accent:#8ea2ff; --accent-ink:#0f1630; --soft:#232e4d; --center:#f0a851; --bcol:#c9a2ff;
+  --good:#6fd6a6; --good-bg:#173a2c; --bad:#ff9a92; --bad-bg:#44201e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.55 var(--body);padding-inline:16px;padding-block:28px 64px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800}
+h2{font-size:1.6rem} h3{font-size:1.05rem}
+p{margin:0;max-width:65ch}
+.eyebrow{font:700 .78rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font:700 .92rem var(--body);color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px;text-decoration:none}
+section{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:700 .95rem var(--body);color:var(--ink);background:var(--sheet);border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.ops button{font:700 1.2rem var(--mono);min-width:52px}
+.expr{font:700 clamp(1.15rem,4vw,1.7rem) var(--mono);overflow-wrap:anywhere}
+.step{border-left:4px solid var(--accent);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:4px}
+.step small{color:var(--muted);font-size:.9rem}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ctl label{display:block;font-weight:700;min-width:0}
+.ctl input{display:block;margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.nl{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px}
+.nl svg{display:block;width:100%;height:auto}
+.nl .ax{stroke:var(--muted);stroke-width:1.5;fill:none}
+.nl text{fill:var(--muted);font:11px var(--mono);text-anchor:middle}
+.nl .sh{stroke:var(--accent);stroke-width:8;stroke-linecap:round;fill:none;opacity:.85}
+.nl .ar{fill:var(--accent)}
+.nl .open{fill:var(--sheet);stroke:var(--accent);stroke-width:3}
+.nl .closed{fill:var(--accent);stroke:var(--accent);stroke-width:3}
+.nl .cen{fill:var(--center)} .nl text.cl{fill:var(--center);font-weight:700}
+.nl .tp.ok{fill:var(--good);stroke:var(--good)} .nl .tp.no{fill:var(--bad);stroke:var(--bad)}
+.nl .dist{stroke-width:2;stroke-dasharray:4 3;fill:none}
+.nl .bc{fill:var(--bcol)} .nl text.bl{fill:var(--bcol);font-weight:700}
+.nl .da{stroke:var(--center);stroke-width:2;fill:none} .nl .db{stroke:var(--bcol);stroke-width:2;fill:none}
+details{background:var(--soft);border-radius:10px;padding:10px 14px} summary{cursor:pointer;font-weight:700}
+.nl text.dl{font-weight:700;font-size:12px}
+.verdict{border-radius:10px;padding:12px 14px;font:700 1rem var(--mono);overflow-wrap:anywhere}
+.verdict.ok{background:var(--good-bg);color:var(--good)} .verdict.no{background:var(--bad-bg);color:var(--bad)}
+.say{background:var(--soft);border-radius:10px;padding:12px 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opts button{font:700 1.02rem var(--mono);padding:14px;text-align:left;overflow-wrap:anywhere}
+.opts button.ok{background:var(--good-bg);border-color:var(--good);color:var(--good);opacity:1}
+.opts button.no{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);opacity:1}
+.fb{border-radius:10px;padding:12px 14px;font-weight:700}
+.fb.ok{background:var(--good-bg);color:var(--good)} .fb.no{background:var(--bad-bg);color:var(--bad)}
+.fb span{display:block;font-weight:400;color:var(--ink);font-family:var(--mono);font-size:.95rem;margin-top:4px}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.score{font:800 3rem var(--display);color:var(--accent);line-height:1}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.machine{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mbox{border:2px solid var(--line);border-radius:12px;padding:10px 16px;text-align:center;min-width:0}
+.mbox small{display:block;color:var(--muted);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.mbox b{font:700 1.5rem var(--mono)}
+.mbox.rule{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .mbox.rule small{color:var(--accent-ink)}
+.mbox.out{border-color:var(--center)} .mbox.out b{color:var(--center)}
+.arrow{font:700 1.6rem var(--mono);color:var(--muted)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.split>*{min-width:0}
+.plot{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px;max-width:380px}
+.plot svg{display:block;width:100%;height:auto}
+.plot .g{stroke:var(--line);stroke-width:1}.plot .axis{stroke:var(--muted);stroke-width:1.6}
+.plot text{fill:var(--muted);font:10px var(--mono);text-anchor:middle}
+.plot .pt{fill:var(--accent)}.plot .cur{fill:var(--center)}.plot .curve{stroke:var(--accent);stroke-width:2.5;fill:none}
+.plot .vl{stroke:var(--center);stroke-width:2.5}.plot .hit{fill:var(--good)}.plot .hit.bad{fill:var(--bad)}
+table{border-collapse:collapse;font:700 1rem var(--mono)}
+td,th{border:1px solid var(--line);padding:4px 10px;text-align:center}th{background:var(--soft)}
+.scroll{overflow-x:auto;max-width:100%}
+.map text{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.map .ov{fill:var(--soft);stroke:var(--line);stroke-width:1.5}.map .ar{stroke:var(--accent);stroke-width:2;fill:none}
+.map .ar.bad{stroke:var(--bad);stroke-width:3}.map text.bad{fill:var(--bad)}.map text.cap{fill:var(--muted);font-size:11px}
+.map .ah{fill:var(--accent)}.map .ah.bad{fill:var(--bad)}
+
+.plot .ip{fill:var(--center);stroke:var(--sheet);stroke-width:2}
+.plot .vx{fill:#e8890c;stroke:var(--sheet);stroke-width:2}
+.plot .old{stroke:var(--muted);stroke-width:2.5;opacity:.55;fill:none;stroke-dasharray:6 4}
+.plot .ln{stroke:var(--accent);stroke-width:3.5;fill:none}
+.plot .mir{stroke:#e8890c;stroke-width:4;opacity:.6}
+.plot .arw{stroke:#e8890c;stroke-width:3;fill:none;marker-end:url(#ah)}
+.plot text.k{font:700 13px var(--mono)}
+input.ans{font:700 1.1rem var(--mono);padding:10px 12px;border:2px solid var(--line);border-radius:10px;width:160px;background:var(--sheet);color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.85em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;color:var(--muted)}.key i{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:5px}
+
+.plot .rise{stroke:var(--good);stroke-width:3}.plot .run{stroke:#e8890c;stroke-width:3}
+.nlw{background:var(--soft);border-radius:12px;padding:10px}
+.nl{width:100%;height:auto;display:block}.nl text{font:13px var(--mono);fill:var(--ink);text-anchor:middle}
+.nl .ax{stroke:var(--ink);stroke-width:2}.nl .sh{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+.nl .op{fill:var(--sheet);stroke:var(--accent);stroke-width:3}.nl .cl{fill:var(--accent);stroke:var(--accent);stroke-width:3}
+.nl .tv{stroke:var(--sheet);stroke-width:2}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.big{font:700 2rem var(--mono)}
+.fb span.fr{display:inline-flex;margin-top:0;vertical-align:middle}.fb .fr span{margin-top:0;display:block}
+.rt{border-collapse:collapse;font:700 1.15rem var(--mono)}
+.rt th,.rt td{border:2px solid var(--line);padding:8px 12px;text-align:center;min-width:64px;background:var(--sheet)}
+.rt th{text-align:left;font-family:var(--body);background:var(--soft)}.rt td.new{background:var(--good-bg)}.rt td.bad{background:var(--bad-bg)}
+.rt tr.val td{font-size:.95rem;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmp>div{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--sheet)}
+.cmp .win{border-color:var(--good);background:var(--good-bg)}
+.ubar{height:18px;border-radius:6px;background:var(--accent);margin-top:6px}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <span class="eyebrow">Grade 7 · Lessons 5.1 &amp; 5.2</span>
+  <h1>Ratios and Rates Lab</h1>
+  <p>Build ratio tables and watch the value of the ratio stay the same, turn rates into unit rates, and find the better buy.</p>
+  <nav><a href="#s1">Station 1 Ratio table builder</a><a href="#s2">Station 2 Unit rate machine</a><a href="#s3">Station 3 Better buy</a><a href="#quiz">Exit quiz</a></nav>
+</header>
+<section id="s1">
+  <span class="eyebrow">Station 1 · Lesson 5.1</span>
+  <h2>Ratio table builder</h2>
+  <p>Pick a ratio. Choose a move, predict if the new ratio is equivalent, then see the value of the ratio (first ÷ second).</p>
+  <div class="row" id="pp1"></div>
+  <div id="v1" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section id="s2">
+  <span class="eyebrow">Station 2 · Lesson 5.2</span>
+  <h2>Unit rate machine</h2>
+  <p>Pick a rate. Choose the unit rate, then watch the table make the second amount 1, and use it to scale up.</p>
+  <div class="row" id="pp2"></div>
+  <div id="v2" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section id="s3">
+  <span class="eyebrow">Station 3 · Real life</span>
+  <h2>Which is the better buy?</h2>
+  <p>Pick a pair of offers. Predict the better buy, then compare the unit prices.</p>
+  <div class="row" id="pp3"></div>
+  <div id="v3" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section id="quiz">
+  <span class="eyebrow">Assessment</span>
+  <h2>Exit quiz</h2>
+  <div id="qbody" style="display:flex;flex-direction:column;gap:16px"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),M='−';
+const num=n=>{const r=Math.round(n*100)/100;return (r<0?M:'')+Math.abs(r)};
+const norm=s=>s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/^[a-z]=/i,'').replace(/^[a-z](<|>|≤|≥|<=|>=)/i,'');
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const X=v=>150+v*26,Y=v=>150-v*26;
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function grid(){let h='';for(let v=-5;v<=5;v++){h+=`<path class="${v?'g':'axis'}" d="M20 ${Y(v)}H280"/><path class="${v?'g':'axis'}" d="M${X(v)} 20V280"/>`;if(v&&v%2===0)h+=`<text x="${X(v)}" y="163">${num(v)}</text><text x="138" y="${Y(v)+4}">${num(v)}</text>`}return h+'<text x="287" y="154">x</text><text x="150" y="14">y</text>'}
+const svg=(h,l)=>`<svg viewBox="0 0 300 300" role="img" aria-label="${l}">${h}</svg>`;
+function seg(m,b,c){const xs=[];for(let i=-100;i<=100;i++){const x=i/20;if(Math.abs(m*x+b)<=5.01)xs.push(x)}const a=xs[0],z=xs[xs.length-1];return `<path class="${c}" d="M${X(a)} ${Y(m*a+b)}L${X(z)} ${Y(m*z+b)}"/>`}
+const dot=(x,y,c='ip')=>`<circle class="${c}" cx="${X(x)}" cy="${Y(y)}" r="6"/>`;
+const pressed=(id,i)=>[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+// m as html: [rise,run]
+const mH=(r,u)=>{if(r===0)return '0';if(u===1)return num(r);return (r<0?M:'')+FR(Math.abs(r),u)};
+const mx=(r,u)=>r===0?'':(u===1?(r===1?'':r===-1?M:num(r)):(r<0?M:'')+FR(Math.abs(r),u))+'x';
+const yeq=(r,u,b)=>{if(r===0)return 'y = '+num(b);let s='y = '+mx(r,u);if(b)s+=(b<0?' − ':' + ')+Math.abs(b);return s};
+function opts(id,list,correct,chosen,fn){const o=$(id);list.forEach(t=>{const b=document.createElement('button');b.innerHTML=t;b.disabled=chosen!==null;if(chosen!==null&&t===correct)b.classList.add('ok');if(chosen!==null&&t===chosen&&t!==correct)b.classList.add('no');b.onclick=()=>fn(t);o.append(b)})}
+
+
+/* fractions */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(n,d=1)=>{const g=gcd(n,d)||1;let a=n/g,b=d/g;if(b<0){a=-a;b=-b}return {n:a,d:b}};
+const mul=(x,y)=>F(x.n*y.n,x.d*y.d),dv=(x,y)=>F(x.n*y.d,x.d*y.n),add=(x,y)=>F(x.n*y.d+y.n*x.d,x.d*y.d);
+const eqF=(x,y)=>x.n*y.d===y.n*x.d;
+const S=x=>x.d===1?num(x.n):FR(num(x.n),x.d);
+
+/* Station 1 */
+const T1=[{a:'Cups',b:'Quarts',c:[F(3),F(3,4)]},{a:'Snails',b:'Fish',c:[F(2),F(6)]},{a:'Kilometers',b:'Hours',c:[F(5,2),F(4)]},{a:'Oil (tbsp)',b:'Jojoba (tbsp)',c:[F(1,2),F(12)]}];
+let i1=0,cols=[],pend=null,g1=null,last=null;
+const MOVES=[['× 2',c=>[mul(c[0],F(2)),mul(c[1],F(2))],true],['× 4',c=>[mul(c[0],F(4)),mul(c[1],F(4))],true],['÷ 2',c=>[dv(c[0],F(2)),dv(c[1],F(2))],true],['+ 1 to both',c=>[add(c[0],F(1)),add(c[1],F(1))],false],['Add the first two columns',null,true]];
+function pick1(i){i1=i;cols=[{c:T1[i].c,ok:true}];pend=null;g1=null;last=null;s1()}
+function s1(){const t=T1[i1];pressed('pp1',i1);const base=t.c,val=dv(base[0],base[1]);
+  let tb=`<table class="rt"><tr><th>${t.a}</th>${cols.map((c,k)=>`<td class="${k?(c.ok?'new':'bad'):''}">${S(c.c[0])}</td>`).join('')}</tr><tr><th>${t.b}</th>${cols.map((c,k)=>`<td class="${k?(c.ok?'new':'bad'):''}">${S(c.c[1])}</td>`).join('')}</tr>
+   <tr class="val"><th>Value (÷)</th>${cols.map(c=>{const v=dv(c.c[0],c.c[1]);return `<td>${S(v)} ${eqF(v,val)?'✓':'✗'}</td>`}).join('')}</tr></table>`;
+  let H=`<div style="overflow-x:auto">${tb}</div>`;
+  if(last)H+=`<div class="fb ${last.right?'ok':'no'}">${last.right?'Correct prediction!':'Not quite.'} ${last.ok?'It is equivalent.':'It is NOT equivalent.'}<span>${last.ok?'The value of the ratio is still '+'VAL'+', so both ratios describe the same relationship.':'The value changed. Adding the same number to both does not keep the relationship.'}</span></div>`.replace('VAL',S(val));
+  if(pend)H+=`<p class="say">Move: <b>${pend[0]}</b>. Will the new column be an equivalent ratio?</p><div class="opts" id="o1"></div>`;
+  else if(cols.length<5)H+=`<p class="say">Choose a move for the first column${cols.length>1?' (or add the first two columns)':''}.</p><div class="row" id="mv1"></div>`;
+  if(cols.length>=5)H+=`<p class="say">Table full. Pick another ratio or start again.</p><div class="row"><button id="rs1">Start again</button></div>`;
+  $('v1').innerHTML=H;
+  if(cols.length>=5){$('rs1').onclick=()=>pick1(i1);return}
+  if(pend)opts('o1',['Yes, equivalent','No, not equivalent'],null,null,v=>{const ok=pend[2];let nc=pend[1]?pend[1](cols[0].c):[add(cols[0].c[0],cols[1].c[0]),add(cols[0].c[1],cols[1].c[1])];cols.push({c:nc,ok});last={ok,right:(v==='Yes, equivalent')===ok};pend=null;s1()});
+  else MOVES.forEach(m=>{if(m[1]===null&&cols.length<2)return;const b=document.createElement('button');b.textContent=m[0];b.onclick=()=>{pend=m;last=null;s1()};$('mv1').append(b)})}
+T1.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`${t.a} : ${t.b.split(' ')[0]}`;b.onclick=()=>pick1(i);$('pp1').append(b)});
+
+/* Station 2 */
+const T2=[{q:'fat (g)',u:'tuna (cups)',a:F(1,2),b:F(1,4),unit:'grams of fat per cup',opts:['2','1/8','4'],sc:4,scu:'cups'},
+ {q:'distance (ft)',u:'time (h)',a:F(9),b:F(1,2),unit:'feet per hour',opts:['18','4.5','9'],sc:24,scu:'hours'},
+ {q:'fat (g)',u:'powder (tbsp)',a:F(1,4),b:F(1,3),unit:'gram of fat per tablespoon',opts:['3/4','1/12','4/3'],sc:8,scu:'tablespoons'},
+ {q:'cost ($)',u:'ounces',a:F(132,100),b:F(12),unit:'dollars per ounce',dec:true,h:'$1.32 for 12 ounces',opts:['0.11','0.12','9.09'],sc:20,scu:'ounces'},
+ {q:'gallons',u:'miles',a:F(1,4),b:F(3,10),unit:'gallon per mile',opts:['5/6','6/5','3/40'],sc:6,scu:'miles'}];
+let i2=0,g2=null,o2=[];
+const dec=x=>{const v=x.n/x.d;return Number.isInteger(v)?num(v):(Math.round(v*1000)/1000).toString()};
+let DEC=false;const showF=x=>x.d===1?num(x.n):(DEC?dec(x):S(x));
+const optH=s=>s.includes('/')?FR(...s.split('/')):s;
+function pick2(i){i2=i;g2=null;o2=shuf(T2[i].opts);s2()}
+function s2(){DEC=!!T2[i2].dec;const t=T2[i2],u=dv(t.a,t.b),k=dv(F(1),t.b);pressed('pp2',i2);
+  let H=`<div class="expr">${t.h||showF(t.a)+' '+t.q.split(' ')[0]+' per '+showF(t.b)+' '+t.u.split(' ')[0]}</div><p class="say">What is the unit rate (for 1 ${t.u.replace(/.*\((.*)\)/,'$1').replace(/s$/,'')})?</p><div class="opts" id="o2"></div>`;
+  if(g2){const right=g2===t.opts[0];
+    H+=`<div class="fb ${right?'ok':'no'}">${right?'Correct!':'Not quite.'} The unit rate is ${showF(u)} ${t.unit}.<span>${t.b.d===1?`To make ${showF(t.b)} into 1, divide by ${showF(t.b)}. Do the same to ${showF(t.a)}: ${showF(t.a)} ÷ ${showF(t.b)} = ${showF(u)}.`:`To make ${showF(t.b)} into 1, multiply by ${S(k)}. Do the same to ${showF(t.a)}: ${showF(t.a)} × ${S(k)} = ${showF(u)}.`}</span></div>
+     <div style="overflow-x:auto"><table class="rt"><tr><th>${t.q}</th><td>${showF(t.a)}</td><td class="new">${showF(u)}</td><td class="new">${showF(mul(u,F(t.sc)))}</td></tr><tr><th>${t.u}</th><td>${showF(t.b)}</td><td class="new">1</td><td class="new">${t.sc}</td></tr></table></div>
+     <div class="step"><small>Step 1 · Make the second amount 1: ${t.b.d===1?'÷ '+showF(t.b):'× '+S(k)}</small><div class="expr" style="font-size:1.05rem">${showF(u)} per 1</div></div>
+     <div class="step"><small>Step 2 · Scale up to ${t.sc} ${t.scu}: × ${t.sc}</small><div class="expr" style="font-size:1.05rem">${showF(u)} × ${t.sc} = ${showF(mul(u,F(t.sc)))}</div></div>
+     <div class="row"><button class="primary" id="nx2">Next rate</button></div>`}
+  $('v2').innerHTML=H;
+  o2.forEach(o=>{const b=document.createElement('button');b.innerHTML=optH(o);b.disabled=!!g2;if(g2&&o===t.opts[0])b.classList.add('ok');if(g2&&o===g2&&o!==t.opts[0])b.classList.add('no');b.onclick=()=>{g2=o;s2()};$('o2').append(b)});
+  if(g2)$('nx2').onclick=()=>pick2((i2+1)%T2.length)}
+T2.forEach((t,i)=>{const b=document.createElement('button');b.textContent='Rate '+(i+1);b.onclick=()=>pick2(i);$('pp2').append(b)});
+
+/* Station 3 */
+const T3=[{A:[12,1.32,'ounces'],B:[16,2.00,'ounces'],item:'cereal'},{A:[3,4.50,'pounds'],B:[5,7.00,'pounds'],item:'apples'},
+ {A:[5,6.00,'pens'],B:[8,10.00,'pens'],item:'pens'},{A:[2,3.00,'liters'],B:[3,4.20,'liters'],item:'juice'}];
+let i3=0,g3=null;
+const money=v=>{const r=Math.round(v*1000)/1000;return '$'+r.toFixed(Math.abs(r*100-Math.round(r*100))>1e-6?3:2)};
+function s3(){const t=T3[i3];pressed('pp3',i3);const ua=t.A[1]/t.A[0],ub=t.B[1]/t.B[0],win=ua<ub?'A':'B';
+  let H=`<div class="cmp"><div class="${g3&&win==='A'?'win':''}"><b>A</b><br><span class="expr" style="font-size:1.1rem">${t.A[0]} ${t.A[2]} for ${money(t.A[1])}</span>${g3?`<div>${money(t.A[1])} ÷ ${t.A[0]} = <b>${money(ua)}</b> per ${t.A[2].replace(/s$/,'')}</div><div class="ubar" style="width:${ua/Math.max(ua,ub)*100}%"></div>`:''}</div>
+   <div class="${g3&&win==='B'?'win':''}"><b>B</b><br><span class="expr" style="font-size:1.1rem">${t.B[0]} ${t.B[2]} for ${money(t.B[1])}</span>${g3?`<div>${money(t.B[1])} ÷ ${t.B[0]} = <b>${money(ub)}</b> per ${t.B[2].replace(/s$/,'')}</div><div class="ubar" style="width:${ub/Math.max(ua,ub)*100}%"></div>`:''}</div></div>
+   <p class="say">Which ${t.item} offer is the better buy?</p><div class="opts" id="o3"></div>`;
+  if(g3)H+=`<div class="fb ${g3==='Offer '+win?'ok':'no'}">${g3==='Offer '+win?'Correct!':'Not quite.'} Offer ${win} is the better buy.<span>It has the lower unit price (the shorter bar): you pay less for each one ${t.A[2].replace(/s$/,'')}.</span></div><div class="row"><button class="primary" id="nx3">Next pair</button></div>`;
+  $('v3').innerHTML=H;opts('o3',['Offer A','Offer B'],'Offer '+win,g3,v=>{g3=v;s3()});if(g3)$('nx3').onclick=()=>{i3=(i3+1)%T3.length;g3=null;s3()}}
+T3.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.item[0].toUpperCase()+t.item.slice(1);b.onclick=()=>{i3=i;g3=null;s3()};$('pp3').append(b)});
+
+/* Quiz */
+const Q=[
+{t:'mc',q:'There are 12 boys and 11 girls in a class. What is the ratio of girls to boys?',a:'11 : 12',o:['12 : 11','11 : 23','12 : 23'],w:'Girls come first because the question says girls to boys.'},
+{t:'in',q:'What is the value of the ratio 6 : 2?',a:'3',w:'6 ÷ 2 = 3.'},
+{t:'mc',q:`The recipe uses ${FR(3,2)} cups of water and 2 cups of glue. What does the value of the ratio water : glue tell you?`,a:'There is 0.75 cup of water for every 1 cup of glue',o:['There is 2 cups of glue for every cup of water','There are 3 cups of water in total','There is 1.5 cups of glue per cup of water'],w:`${FR(3,2)} ÷ 2 = ${FR(3,4)} = 0.75.`},
+{t:'mc',q:'Which ratio is equivalent to 2 : 3?',a:'8 : 12',o:['3 : 4','4 : 5','6 : 8'],w:'Multiply both by 4: 8 : 12.'},
+{t:'mc',q:'Spot the mistake: Ali says 3 : 5 is equivalent to 4 : 6 because he added 1 to both numbers. What is wrong?',a:'Adding the same number does not make equivalent ratios',o:['He should add 2','He should subtract 1','Nothing, he is right'],w:'3 ÷ 5 = 0.6 but 4 ÷ 6 ≈ 0.67. Multiply or divide both instead.'},
+{t:'in',q:`A ratio table has 3 cups : ${FR(3,4)} quart. How many quarts go with 12 cups?`,a:'3',w:`3 × 4 = 12, so ${FR(3,4)} × 4 = 3.`},
+{t:'mc',q:'What is a unit rate?',a:'A rate for 1 unit of the second quantity',o:['Any ratio of two numbers','A rate with the same units','A rate of 100'],w:'Unit rate = per 1, like 60 miles per 1 hour.'},
+{t:'in',q:'A car travels 120 miles in 2 hours. How many miles per hour?',a:'60',w:'120 ÷ 2 = 60.'},
+{t:'in',q:`Every ${FR(1,4)} cup of tuna has ${FR(1,2)} gram of fat. How many grams of fat are in 1 cup?`,a:'2',w:`Multiply both by 4: ${FR(1,2)} × 4 = 2.`},
+{t:'in',q:`Liquid iron moves 9 feet every ${FR(1,2)} hour. How many feet does it move in 24 hours?`,a:'432',w:'18 feet per hour × 24 = 432 feet.'},
+{t:'in',q:'Juice costs $6 for 3 liters. What is the price in dollars for 1 liter?',a:'2',w:'6 ÷ 3 = 2.'},
+{t:'mc',q:'Which is the better buy?',a:'5 pens for $6',o:['8 pens for $10','They cost the same'],w:'$1.20 per pen is less than $1.25 per pen.'}];
+let qi,score,missed,ord;
+function startQ(){qi=0;score=0;missed=[];ord=Q.map(q=>q.t==='mc'?[q.a,...q.o].sort(()=>Math.random()-.5):null);showQ()}
+function showQ(){const q=Q[qi],B=$('qbody');
+  B.innerHTML=`<div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><div style="color:var(--muted);font-weight:700">Question ${qi+1} of ${Q.length} · Score ${score}</div>
+   <div class="expr" style="font-family:var(--display)">${q.q}</div>${q.t==='mc'?'<div class="opts" id="qo"></div>':`<div class="row"><label for="qa" style="position:absolute;left:-9999px">Your answer</label><input class="ans" id="qa" inputmode="decimal" placeholder="type a number"><button class="primary" id="qc">Check</button></div>`}<div id="fb" aria-live="polite"></div>`;
+  const fin=ok=>{if(ok)score++;else missed.push(qi);
+    $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct.':'Not quite. The answer is '+q.a+'.'}<span>${q.w}</span></div><div class="row" style="margin-top:12px"><button class="primary" id="nx">${qi<Q.length-1?'Next question':'See my score'}</button></div>`;
+    $('nx').onclick=()=>{qi++;qi<Q.length?showQ():endQ()};$('nx').focus()};
+  if(q.t==='mc')ord[qi].forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{const ok=o===q.a;$('qo').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');fin(ok)};$('qo').append(b)});
+  else{const go=()=>{if(!$('qa').value.trim())return;$('qc').disabled=true;$('qa').disabled=true;fin(norm($('qa').value)===q.a)};$('qc').onclick=go;$('qa').onkeydown=e=>{if(e.key==='Enter')go()};$('qa').focus()}}
+function endQ(){const p=score/Q.length,msg=p===1?'Perfect. You can work with ratios and rates.':p>=.75?'Strong work. Review the ones you missed below.':p>=.5?'Good start. Go back to the stations and try the ideas you missed.':'Keep practicing. Work through the stations again, then retry.';
+  $('qbody').innerHTML=`<div class="score">${score} / ${Q.length}</div><p>${msg}</p>${missed.length?'<h3>Review</h3><ul>'+missed.map(i=>`<li>${Q[i].q}<br><b style="font-family:var(--mono)">${Q[i].t==='in'&&Q[i].a.startsWith('-')?M+Q[i].a.slice(1):Q[i].a}</b><br>${Q[i].w}</li>`).join('')+'</ul>':''}<div class="row"><button class="primary" id="again">Try again</button></div>`;
+  $('again').onclick=startQ}
+pick1(0);pick2(0);s3();startQ();
+</script>
+
+</body>
+</html>
