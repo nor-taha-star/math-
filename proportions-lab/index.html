@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proportions Lab</title>
+<style>
+/* Layout: graph-paper workbook, one column of lab stations; the number line is the hero of each station. */
+:root{
+  --bg:#eef2f9; --grid:#d9e1ef; --sheet:#ffffff; --ink:#17233b; --muted:#566381; --line:#cfd8e8;
+  --accent:#2f4bd8; --accent-ink:#ffffff; --soft:#e4e9fb; --center:#c2731a; --bcol:#8a3fc7;
+  --good:#1d7f55; --good-bg:#dff3e9; --bad:#b93a33; --bad-bg:#fbe4e2;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111727; --grid:#1b2438; --sheet:#182033; --ink:#e9edf7; --muted:#9aa6c2; --line:#2c3852;
+  --accent:#8ea2ff; --accent-ink:#0f1630; --soft:#232e4d; --center:#f0a851; --bcol:#c9a2ff;
+  --good:#6fd6a6; --good-bg:#173a2c; --bad:#ff9a92; --bad-bg:#44201e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111727; --grid:#1b2438; --sheet:#182033; --ink:#e9edf7; --muted:#9aa6c2; --line:#2c3852;
+  --accent:#8ea2ff; --accent-ink:#0f1630; --soft:#232e4d; --center:#f0a851; --bcol:#c9a2ff;
+  --good:#6fd6a6; --good-bg:#173a2c; --bad:#ff9a92; --bad-bg:#44201e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.55 var(--body);padding-inline:16px;padding-block:28px 64px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800}
+h2{font-size:1.6rem} h3{font-size:1.05rem}
+p{margin:0;max-width:65ch}
+.eyebrow{font:700 .78rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font:700 .92rem var(--body);color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:999px;text-decoration:none}
+section{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:700 .95rem var(--body);color:var(--ink);background:var(--sheet);border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.ops button{font:700 1.2rem var(--mono);min-width:52px}
+.expr{font:700 clamp(1.15rem,4vw,1.7rem) var(--mono);overflow-wrap:anywhere}
+.step{border-left:4px solid var(--accent);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:4px}
+.step small{color:var(--muted);font-size:.9rem}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ctl label{display:block;font-weight:700;min-width:0}
+.ctl input{display:block;margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.nl{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px}
+.nl svg{display:block;width:100%;height:auto}
+.nl .ax{stroke:var(--muted);stroke-width:1.5;fill:none}
+.nl text{fill:var(--muted);font:11px var(--mono);text-anchor:middle}
+.nl .sh{stroke:var(--accent);stroke-width:8;stroke-linecap:round;fill:none;opacity:.85}
+.nl .ar{fill:var(--accent)}
+.nl .open{fill:var(--sheet);stroke:var(--accent);stroke-width:3}
+.nl .closed{fill:var(--accent);stroke:var(--accent);stroke-width:3}
+.nl .cen{fill:var(--center)} .nl text.cl{fill:var(--center);font-weight:700}
+.nl .tp.ok{fill:var(--good);stroke:var(--good)} .nl .tp.no{fill:var(--bad);stroke:var(--bad)}
+.nl .dist{stroke-width:2;stroke-dasharray:4 3;fill:none}
+.nl .bc{fill:var(--bcol)} .nl text.bl{fill:var(--bcol);font-weight:700}
+.nl .da{stroke:var(--center);stroke-width:2;fill:none} .nl .db{stroke:var(--bcol);stroke-width:2;fill:none}
+details{background:var(--soft);border-radius:10px;padding:10px 14px} summary{cursor:pointer;font-weight:700}
+.nl text.dl{font-weight:700;font-size:12px}
+.verdict{border-radius:10px;padding:12px 14px;font:700 1rem var(--mono);overflow-wrap:anywhere}
+.verdict.ok{background:var(--good-bg);color:var(--good)} .verdict.no{background:var(--bad-bg);color:var(--bad)}
+.say{background:var(--soft);border-radius:10px;padding:12px 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opts button{font:700 1.02rem var(--mono);padding:14px;text-align:left;overflow-wrap:anywhere}
+.opts button.ok{background:var(--good-bg);border-color:var(--good);color:var(--good);opacity:1}
+.opts button.no{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);opacity:1}
+.fb{border-radius:10px;padding:12px 14px;font-weight:700}
+.fb.ok{background:var(--good-bg);color:var(--good)} .fb.no{background:var(--bad-bg);color:var(--bad)}
+.fb span{display:block;font-weight:400;color:var(--ink);font-family:var(--mono);font-size:.95rem;margin-top:4px}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.score{font:800 3rem var(--display);color:var(--accent);line-height:1}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.machine{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mbox{border:2px solid var(--line);border-radius:12px;padding:10px 16px;text-align:center;min-width:0}
+.mbox small{display:block;color:var(--muted);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.mbox b{font:700 1.5rem var(--mono)}
+.mbox.rule{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .mbox.rule small{color:var(--accent-ink)}
+.mbox.out{border-color:var(--center)} .mbox.out b{color:var(--center)}
+.arrow{font:700 1.6rem var(--mono);color:var(--muted)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.split>*{min-width:0}
+.plot{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:6px;max-width:380px}
+.plot svg{display:block;width:100%;height:auto}
+.plot .g{stroke:var(--line);stroke-width:1}.plot .axis{stroke:var(--muted);stroke-width:1.6}
+.plot text{fill:var(--muted);font:10px var(--mono);text-anchor:middle}
+.plot .pt{fill:var(--accent)}.plot .cur{fill:var(--center)}.plot .curve{stroke:var(--accent);stroke-width:2.5;fill:none}
+.plot .vl{stroke:var(--center);stroke-width:2.5}.plot .hit{fill:var(--good)}.plot .hit.bad{fill:var(--bad)}
+table{border-collapse:collapse;font:700 1rem var(--mono)}
+td,th{border:1px solid var(--line);padding:4px 10px;text-align:center}th{background:var(--soft)}
+.scroll{overflow-x:auto;max-width:100%}
+.map text{font:700 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.map .ov{fill:var(--soft);stroke:var(--line);stroke-width:1.5}.map .ar{stroke:var(--accent);stroke-width:2;fill:none}
+.map .ar.bad{stroke:var(--bad);stroke-width:3}.map text.bad{fill:var(--bad)}.map text.cap{fill:var(--muted);font-size:11px}
+.map .ah{fill:var(--accent)}.map .ah.bad{fill:var(--bad)}
+
+.plot .ip{fill:var(--center);stroke:var(--sheet);stroke-width:2}
+.plot .vx{fill:#e8890c;stroke:var(--sheet);stroke-width:2}
+.plot .old{stroke:var(--muted);stroke-width:2.5;opacity:.55;fill:none;stroke-dasharray:6 4}
+.plot .ln{stroke:var(--accent);stroke-width:3.5;fill:none}
+.plot .mir{stroke:#e8890c;stroke-width:4;opacity:.6}
+.plot .arw{stroke:#e8890c;stroke-width:3;fill:none;marker-end:url(#ah)}
+.plot text.k{font:700 13px var(--mono)}
+input.ans{font:700 1.1rem var(--mono);padding:10px 12px;border:2px solid var(--line);border-radius:10px;width:160px;background:var(--sheet);color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.85em}.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;color:var(--muted)}.key i{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:5px}
+
+.plot .rise{stroke:var(--good);stroke-width:3}.plot .run{stroke:#e8890c;stroke-width:3}
+.nlw{background:var(--soft);border-radius:12px;padding:10px}
+.nl{width:100%;height:auto;display:block}.nl text{font:13px var(--mono);fill:var(--ink);text-anchor:middle}
+.nl .ax{stroke:var(--ink);stroke-width:2}.nl .sh{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+.nl .op{fill:var(--sheet);stroke:var(--accent);stroke-width:3}.nl .cl{fill:var(--accent);stroke:var(--accent);stroke-width:3}
+.nl .tv{stroke:var(--sheet);stroke-width:2}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.big{font:700 2rem var(--mono)}
+.fb span.fr{display:inline-flex;margin-top:0;vertical-align:middle}.fb .fr span{margin-top:0;display:block}
+.rt{border-collapse:collapse;font:700 1.15rem var(--mono)}
+.rt th,.rt td{border:2px solid var(--line);padding:8px 12px;text-align:center;min-width:64px;background:var(--sheet)}
+.rt th{text-align:left;font-family:var(--body);background:var(--soft)}.rt td.new{background:var(--good-bg)}.rt td.bad{background:var(--bad-bg)}
+.rt tr.val td{font-size:.95rem;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmp>div{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--sheet)}
+.cmp .win{border-color:var(--good);background:var(--good-bg)}
+.ubar{height:18px;border-radius:6px;background:var(--accent);margin-top:6px}
+
+.xv{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font:700 1.6rem var(--mono)}
+.xv .f{display:inline-flex;flex-direction:column;align-items:center}.xv .f span:first-child{border-bottom:3px solid currentColor;padding:0 6px}
+.plot .pt{fill:var(--accent);stroke:var(--sheet);stroke-width:2}.plot .ptn{fill:var(--bad);stroke:var(--sheet);stroke-width:2}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <span class="eyebrow">Grade 7 · Lessons 5.3 &amp; 5.4</span>
+  <h1>Proportions Lab</h1>
+  <p>A proportion says two ratios are equal. Test ratios with cross products, find proportional tables on a graph, solve proportions, and scale a recipe.</p>
+  <nav><a href="#s1">Station 1 Proportion or not?</a><a href="#s2">Station 2 Proportional tables</a><a href="#s3">Station 3 Solve it</a><a href="#s4">Station 4 Recipe</a><a href="#quiz">Exit quiz</a></nav>
+</header>
+<section id="s1">
+  <span class="eyebrow">Station 1 · Lesson 5.3</span>
+  <h2>Proportion or not?</h2>
+  <p>Pick two ratios. Predict, then check with the values and the cross products.</p>
+  <div class="row" id="pp1"></div>
+  <div id="v1" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section id="s2">
+  <span class="eyebrow">Station 2 · Lesson 5.3</span>
+  <h2>Is the table proportional?</h2>
+  <p>Pick a table. Predict, then see every ratio and the graph. Proportional points make a straight line through (0, 0).</p>
+  <div class="row" id="pp2"></div>
+  <div class="split"><div id="v2" aria-live="polite" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div><div class="plot" id="p2"></div></div>
+</section>
+<section id="s3">
+  <span class="eyebrow">Station 3 · Lesson 5.4</span>
+  <h2>Solve the proportion</h2>
+  <p>Pick a proportion. Choose the first move, then type the answer.</p>
+  <div class="row" id="pp3"></div>
+  <div id="v3" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section id="s4">
+  <span class="eyebrow">Station 4 · Real life</span>
+  <h2>Scale the black bean soup</h2>
+  <p>The recipe: 1.5 cups black beans, 2 cups water, 1 tomato. The new recipe uses 6 cups of black beans.</p>
+  <div id="v4" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section id="quiz">
+  <span class="eyebrow">Assessment</span>
+  <h2>Exit quiz</h2>
+  <div id="qbody" style="display:flex;flex-direction:column;gap:16px"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),M='−';
+const num=n=>{const r=Math.round(n*100)/100;return (r<0?M:'')+Math.abs(r)};
+const norm=s=>s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/^[a-z]=/i,'').replace(/^[a-z](<|>|≤|≥|<=|>=)/i,'');
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const X=v=>150+v*26,Y=v=>150-v*26;
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function grid(){let h='';for(let v=-5;v<=5;v++){h+=`<path class="${v?'g':'axis'}" d="M20 ${Y(v)}H280"/><path class="${v?'g':'axis'}" d="M${X(v)} 20V280"/>`;if(v&&v%2===0)h+=`<text x="${X(v)}" y="163">${num(v)}</text><text x="138" y="${Y(v)+4}">${num(v)}</text>`}return h+'<text x="287" y="154">x</text><text x="150" y="14">y</text>'}
+const svg=(h,l)=>`<svg viewBox="0 0 300 300" role="img" aria-label="${l}">${h}</svg>`;
+function seg(m,b,c){const xs=[];for(let i=-100;i<=100;i++){const x=i/20;if(Math.abs(m*x+b)<=5.01)xs.push(x)}const a=xs[0],z=xs[xs.length-1];return `<path class="${c}" d="M${X(a)} ${Y(m*a+b)}L${X(z)} ${Y(m*z+b)}"/>`}
+const dot=(x,y,c='ip')=>`<circle class="${c}" cx="${X(x)}" cy="${Y(y)}" r="6"/>`;
+const pressed=(id,i)=>[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+// m as html: [rise,run]
+const mH=(r,u)=>{if(r===0)return '0';if(u===1)return num(r);return (r<0?M:'')+FR(Math.abs(r),u)};
+const mx=(r,u)=>r===0?'':(u===1?(r===1?'':r===-1?M:num(r)):(r<0?M:'')+FR(Math.abs(r),u))+'x';
+const yeq=(r,u,b)=>{if(r===0)return 'y = '+num(b);let s='y = '+mx(r,u);if(b)s+=(b<0?' − ':' + ')+Math.abs(b);return s};
+function opts(id,list,correct,chosen,fn){const o=$(id);list.forEach(t=>{const b=document.createElement('button');b.innerHTML=t;b.disabled=chosen!==null;if(chosen!==null&&t===correct)b.classList.add('ok');if(chosen!==null&&t===chosen&&t!==correct)b.classList.add('no');b.onclick=()=>fn(t);o.append(b)})}
+
+
+/* fractions */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(n,d=1)=>{const g=gcd(n,d)||1;let a=n/g,b=d/g;if(b<0){a=-a;b=-b}return {n:a,d:b}};
+const mul=(x,y)=>F(x.n*y.n,x.d*y.d),dv=(x,y)=>F(x.n*y.d,x.d*y.n),add=(x,y)=>F(x.n*y.d+y.n*x.d,x.d*y.d);
+const eqF=(x,y)=>x.n*y.d===y.n*x.d;
+const S=x=>x.d===1?num(x.n):FR(num(x.n),x.d);
+
+
+const fv=(a,b,c='')=>`<span class="f" style="color:${c}"><span>${a}</span><span>${b}</span></span>`;
+const r2=v=>Math.round(v*1000)/1000;
+/* Station 1 */
+const T1=[[1,2,5,10],[6,4,8,12],[3,5,9,15],[4,6,18,24],[10,18,45,81],[4.5,3,6,9]];
+let i1=0,g1=null;
+function s1(){const [a,b,c,d]=T1[i1],yes=Math.abs(a*d-b*c)<1e-9;pressed('pp1',i1);
+  let H=`<div class="expr">${num(a)} : ${num(b)} &nbsp;and&nbsp; ${num(c)} : ${num(d)}</div><p class="say">Do these ratios form a proportion?</p><div class="opts" id="o1"></div>`;
+  if(g1){H+=`<div class="fb ${(g1==='Yes')===yes?'ok':'no'}">${(g1==='Yes')===yes?'Correct!':'Not quite.'} ${yes?'They form a proportion.':'They do NOT form a proportion.'}<span>${yes?'Equal values and equal cross products.':'The values are different, so the cross products are different too.'}</span></div>
+   <div class="step"><small>Values of the ratios (first ÷ second)</small><div class="expr" style="font-size:1.1rem">${num(a)} ÷ ${num(b)} = ${num(r2(a/b))} &nbsp; | &nbsp; ${num(c)} ÷ ${num(d)} = ${num(r2(c/d))} ${yes?'✓':'✗'}</div></div>
+   <div class="step"><small>Cross products: make an X</small><div class="xv">${fv(num(a),num(b),'#2f6fde')} = ${fv(num(c),num(d),'#e0457b')} <span style="font-size:1.1rem">${num(a)} × ${num(d)} = <b>${num(r2(a*d))}</b> &nbsp; ${num(b)} × ${num(c)} = <b>${num(r2(b*c))}</b> ${yes?'✓ equal':'✗ not equal'}</span></div></div>
+   <div class="row"><button class="primary" id="nx1">Next pair</button></div>`}
+  $('v1').innerHTML=H;opts('o1',['Yes','No'],yes?'Yes':'No',g1,v=>{g1=v;s1()});if(g1)$('nx1').onclick=()=>{i1=(i1+1)%T1.length;g1=null;s1()}}
+T1.forEach((t,i)=>{const b=document.createElement('button');b.textContent=`${num(t[0])} : ${num(t[1])} and ${num(t[2])} : ${num(t[3])}`;b.style.fontFamily='var(--mono)';b.onclick=()=>{i1=i;g1=null;s1()};$('pp1').append(b)});
+
+/* Station 2 */
+const T2=[{n:'Table A',xl:'x',yl:'y',x:[1,2,3,4],y:[3,6,9,12]},{n:'Table B',xl:'x',yl:'y',x:[1,2,3,4],y:[4,6,8,10]},{n:'Car trip',xl:'hours',yl:'km',x:[1,2,3],y:[60,120,180]},
+ {n:'Table D',xl:'x',yl:'y',x:[2,4,6],y:[5,10,15]},{n:'Table E',xl:'x',yl:'y',x:[1,3,5],y:[2,6,9]}];
+let i2=0,g2=null;
+function s2(){const t=T2[i2];pressed('pp2',i2);const k=t.y.map((v,j)=>v/t.x[j]),yes=k.every(v=>Math.abs(v-k[0])<1e-9);
+  const mx=Math.max(...t.x)*1.25,my=Math.max(...t.y)*1.25,PX=v=>40+v/mx*240,PY=v=>260-v/my*230;
+  let g=`<path class="axis" d="M40 260H285M40 260V20"/><text x="280" y="280" text-anchor="end">${t.xl}</text><text x="44" y="16">${t.yl}</text>`;
+  t.x.forEach(v=>g+=`<text x="${PX(v)}" y="276">${v}</text><path class="g" d="M${PX(v)} 260V20"/>`);t.y.forEach(v=>g+=`<text x="34" y="${PY(v)+4}" text-anchor="end">${v}</text><path class="g" d="M40 ${PY(v)}H285"/>`);
+  if(g2){if(yes)g+=`<path class="ln" d="M${PX(0)} ${PY(0)}L${PX(mx)} ${PY(k[0]*mx)}"/>`;else g+=`<path d="${t.x.map((v,j)=>(j?'L':'M')+PX(v)+' '+PY(t.y[j])).join('')}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4" fill="none"/>`;
+    t.x.forEach((v,j)=>g+=`<circle class="${yes?'pt':'ptn'}" cx="${PX(v)}" cy="${PY(t.y[j])}" r="6"/>`)}
+  $('p2').innerHTML=`<svg viewBox="0 0 300 290" role="img" aria-label="graph of the table">${g}</svg>`;
+  let tb=`<table class="rt"><tr><th>${t.xl}</th>${t.x.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>${t.yl}</th>${t.y.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+  if(g2)tb+=`<tr class="val"><th>${t.yl} ÷ ${t.xl}</th>${k.map(v=>`<td>${num(r2(v))} ${Math.abs(v-k[0])<1e-9?'✓':'✗'}</td>`).join('')}</tr>`;
+  let H=`<div style="overflow-x:auto">${tb}</table></div><p class="say">Are ${t.xl} and ${t.yl} proportional?</p><div class="opts" id="o2"></div>`;
+  if(g2)H+=`<div class="fb ${(g2==='Yes')===yes?'ok':'no'}">${(g2==='Yes')===yes?'Correct!':'Not quite.'} ${yes?'Proportional.':'NOT proportional.'}<span>${yes?'Every ratio is '+num(r2(k[0]))+', and the points make a straight line through (0, 0).':'The ratios change, so the points do not make a straight line through (0, 0).'}</span></div><div class="row"><button class="primary" id="nx2">Next table</button></div>`;
+  $('v2').innerHTML=H;opts('o2',['Yes','No'],yes?'Yes':'No',g2,v=>{g2=v;s2()});if(g2)$('nx2').onclick=()=>{i2=(i2+1)%T2.length;g2=null;s2()}}
+T2.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.n;b.onclick=()=>{i2=i;g2=null;s2()};$('pp2').append(b)});
+
+/* Station 3 */
+// [a,b,c,d] with one 'v' = variable letter
+const T3=[{p:['x',8,7,10],v:'x',eq:'10x = 56',ans:'5.6'},{p:[9,'y',3,17],v:'y',eq:'3y = 153',ans:'51'},{p:['w',6,6,9],v:'w',eq:'9w = 36',ans:'4'},{p:[20,'d',5,8],v:'d',eq:'5d = 160',ans:'32'},{p:[3,2,'x',8],v:'x',eq:'2x = 24',ans:'12'}];
+let i3=0,st3=0,bad3=[],o3=[];
+const MV=['Cross multiply','Add across the equal sign','Multiply the two tops'];
+const WHY={'Add across the equal sign':'Proportions use multiplication, not addition.','Multiply the two tops':'Multiply along the X: top of one with bottom of the other.'};
+function pick3(i){i3=i;st3=0;bad3=[];o3=shuf(MV);s3()}
+function s3(){const t=T3[i3],[a,b,c,d]=t.p;pressed('pp3',i3);
+  let H=`<div class="xv">${fv(a,b,'#2f6fde')} = ${fv(c,d,'#e0457b')}</div>`;
+  if(st3===0){H+=`<p class="say">What is the first move?</p><div class="opts" id="o3"></div>`;bad3.forEach(w=>H+=`<div class="fb no">${w}?<span>${WHY[w]}</span></div>`)}
+  else{H+=`<div class="step"><small>Cross multiply: ${a} × ${d} = ${b} × ${c}</small><div class="expr" style="font-size:1.1rem">${t.eq}</div></div><p class="say">Divide to get ${t.v} alone. Type the value of ${t.v}.</p><div class="row"><input class="ans" id="a3" inputmode="decimal" placeholder="type a number"><button class="primary" id="c3">Check</button></div><div id="f3"></div>`}
+  $('v3').innerHTML=H;
+  if(st3===0)o3.forEach(m=>{const bt=document.createElement('button');bt.textContent=m;bt.disabled=bad3.includes(m);if(bad3.includes(m))bt.classList.add('no');bt.onclick=()=>{if(m==='Cross multiply')st3=1;else bad3.push(m);s3()};$('o3').append(bt)});
+  else{const go=()=>{const ok=norm($('a3').value)===t.ans;const val=+t.ans,sub=t.p.map(z=>z===t.v?val:z);
+    $('f3').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct!':'Not quite. '+t.v+' = '+t.ans+'.'}<span>Check: ${num(sub[0])} × ${num(sub[3])} = ${num(r2(sub[0]*sub[3]))} and ${num(sub[1])} × ${num(sub[2])} = ${num(r2(sub[1]*sub[2]))} ✓</span></div><div class="row" style="margin-top:10px"><button class="primary" id="nx3">Next proportion</button></div>`;$('nx3').onclick=()=>pick3((i3+1)%T3.length)};
+    $('c3').onclick=go;$('a3').onkeydown=e=>{if(e.key==='Enter')go()}}}
+T3.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`${FR(t.p[0],t.p[1])} = ${FR(t.p[2],t.p[3])}`;b.style.fontFamily='var(--mono)';b.onclick=()=>pick3(i);$('pp3').append(b)});
+
+/* Station 4 */
+const C4=`${FR('1.5',2)} = ${FR(6,'x')}`;let g4=null,k4=0,o4=shuf([C4,`${FR('1.5',2)} = ${FR('x',6)}`,`${FR(2,'1.5')} = ${FR(6,'x')}`,`${FR('1.5',6)} = ${FR('x',2)}`]);
+function s4(){let H=`<p class="say">Step 1 · Which proportion finds the cups of water x? (beans over water)</p><div class="opts" id="o4"></div>`;
+  if(g4){H+=`<div class="fb ${g4===C4?'ok':'no'}">${g4===C4?'Correct!':'Not quite. Use '+C4+'.'}<span>Beans on top, water on the bottom, on BOTH sides.</span></div>`;
+    if(g4===C4||k4>0)H+=`<div class="step"><small>Cross multiply</small><div class="expr" style="font-size:1.1rem">1.5x = 2 × 6 = 12</div></div><p class="say">Step 2 · Type the cups of water.</p><div class="row"><input class="ans" id="a4" inputmode="decimal" placeholder="cups of water"><button class="primary" id="c4">Check</button></div><div id="f4"></div>
+     <p class="say">Step 3 · The recipe has 1 tomato for 1.5 cups of beans. Type how many tomatoes for 6 cups of beans.</p><div class="row"><input class="ans" id="b4" inputmode="decimal" placeholder="tomatoes"><button class="primary" id="d4">Check</button></div><div id="g4"></div>`;
+    else H+=`<div class="row"><button id="t4">Continue with the correct proportion</button></div>`}
+  $('v4').innerHTML=H;o4.forEach(o=>{const b=document.createElement('button');b.innerHTML=o;b.disabled=!!g4;if(g4&&o===C4)b.classList.add('ok');if(g4&&o===g4&&o!==C4)b.classList.add('no');b.onclick=()=>{g4=o;s4()};$('o4').append(b)});
+  if(g4&&g4!==C4&&k4===0){$('t4').onclick=()=>{k4=1;s4()};return}
+  if(g4){const go=()=>{const ok=norm($('a4').value)==='8';$('f4').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct! 8 cups of water.':'Not quite. 1.5x = 12, so x = 8.'}<span>Check: 1.5 × 8 = 12 and 2 × 6 = 12 ✓</span></div>`};$('c4').onclick=go;$('a4').onkeydown=e=>{if(e.key==='Enter')go()};
+    const go2=()=>{const ok=norm($('b4').value)==='4';$('g4').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct! 4 tomatoes.':'Not quite. 4 tomatoes.'}<span>${FR('1.5',1)} = ${FR(6,'t')} → 1.5t = 6 → t = 4. The beans went × 4, so the tomatoes go × 4 too.</span></div>`};$('d4').onclick=go2;$('b4').onkeydown=e=>{if(e.key==='Enter')go2()}}}
+
+/* Quiz */
+const Q=[
+{t:'mc',q:'What is a proportion?',a:'An equation that says two ratios are equal',o:['Any ratio','The sum of two ratios','A ratio with the number 1'],w:'For example 2 : 3 = 4 : 6.'},
+{t:'mc',q:'Do 1 : 2 and 5 : 10 form a proportion?',a:'Yes',o:['No'],w:'Both ratios have the value 0.5.'},
+{t:'mc',q:'Do 6 : 4 and 8 : 12 form a proportion?',a:'No',o:['Yes'],w:'6 ÷ 4 = 1.5 but 8 ÷ 12 ≈ 0.67.'},
+{t:'in',q:`For ${FR(4,6)} and ${FR(18,24)}, what is the cross product 4 × 24?`,a:'96',w:'4 × 24 = 96 (and 6 × 18 = 108, so it is not a proportion).'},
+{t:'mc',q:'x: 2, 4, 6 and y: 5, 10, 15. Are x and y proportional?',a:'Yes',o:['No'],w:'Every y ÷ x is 2.5.'},
+{t:'mc',q:'What does the graph of a proportional relationship look like?',a:'A straight line through (0, 0)',o:['A curve','A straight line that misses (0, 0)','Scattered points'],w:'Equal ratios make a line through the origin.'},
+{t:'in',q:`Solve ${FR(3,2)} = ${FR('x',8)}. Type x.`,a:'12',w:'2 × 4 = 8, so 3 × 4 = 12.'},
+{t:'in',q:`Solve ${FR('w',6)} = ${FR(6,9)}. Type w.`,a:'4',w:'w = 6 × 6 ÷ 9 = 4.'},
+{t:'in',q:`Solve ${FR('x',8)} = ${FR(7,10)}. Type x.`,a:'5.6',w:'10x = 56, so x = 5.6.'},
+{t:'in',q:`Solve ${FR(9,'y')} = ${FR(3,17)}. Type y.`,a:'51',w:'3y = 153, so y = 51.'},
+{t:'mc',q:`Spot the mistake: Ali solved ${FR('x',4)} = ${FR(3,6)} and wrote x + 6 = 4 + 3. What is wrong?`,a:'He added instead of multiplying across',o:['He should subtract','He should divide 4 by 3','Nothing, it is right'],w:'Cross multiply: 6x = 12, so x = 2.'},
+{t:'in',q:'A soup uses 1.5 cups of beans for 2 cups of water. How many cups of water for 6 cups of beans?',a:'8',w:`${FR('1.5',2)} = ${FR(6,'x')} → 1.5x = 12 → x = 8.`}];
+let qi,score,missed,ord;
+function startQ(){qi=0;score=0;missed=[];ord=Q.map(q=>q.t==='mc'?[q.a,...q.o].sort(()=>Math.random()-.5):null);showQ()}
+function showQ(){const q=Q[qi],B=$('qbody');
+  B.innerHTML=`<div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><div style="color:var(--muted);font-weight:700">Question ${qi+1} of ${Q.length} · Score ${score}</div>
+   <div class="expr" style="font-family:var(--display)">${q.q}</div>${q.t==='mc'?'<div class="opts" id="qo"></div>':`<div class="row"><label for="qa" style="position:absolute;left:-9999px">Your answer</label><input class="ans" id="qa" inputmode="decimal" placeholder="type a number"><button class="primary" id="qc">Check</button></div>`}<div id="fb" aria-live="polite"></div>`;
+  const fin=ok=>{if(ok)score++;else missed.push(qi);
+    $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct.':'Not quite. The answer is '+q.a+'.'}<span>${q.w}</span></div><div class="row" style="margin-top:12px"><button class="primary" id="nx">${qi<Q.length-1?'Next question':'See my score'}</button></div>`;
+    $('nx').onclick=()=>{qi++;qi<Q.length?showQ():endQ()};$('nx').focus()};
+  if(q.t==='mc')ord[qi].forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{const ok=o===q.a;$('qo').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');fin(ok)};$('qo').append(b)});
+  else{const go=()=>{if(!$('qa').value.trim())return;$('qc').disabled=true;$('qa').disabled=true;fin(norm($('qa').value)===q.a)};$('qc').onclick=go;$('qa').onkeydown=e=>{if(e.key==='Enter')go()};$('qa').focus()}}
+function endQ(){const p=score/Q.length,msg=p===1?'Perfect. You have mastered proportions.':p>=.75?'Strong work. Review the ones you missed below.':p>=.5?'Good start. Go back to the stations and try the ideas you missed.':'Keep practicing. Work through the stations again, then retry.';
+  $('qbody').innerHTML=`<div class="score">${score} / ${Q.length}</div><p>${msg}</p>${missed.length?'<h3>Review</h3><ul>'+missed.map(i=>`<li>${Q[i].q}<br><b style="font-family:var(--mono)">${Q[i].t==='in'&&Q[i].a.startsWith('-')?M+Q[i].a.slice(1):Q[i].a}</b><br>${Q[i].w}</li>`).join('')+'</ul>':''}<div class="row"><button class="primary" id="again">Try again</button></div>`;
+  $('again').onclick=startQ}
+s1();s2();pick3(0);s4();startQ();
+</script>
+
+</body>
+</html>
